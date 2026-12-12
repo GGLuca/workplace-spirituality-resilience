@@ -4,7 +4,7 @@ shorttitle: "Spirituality and Resilient Behavior: ESM"
 subtitle: "Personal Workplace Spirituality and Resilient Behavior at Work: A Cross-Cultural Bayesian Study"
 author:
   - name: Ioana David
-    email: ioana.david@fpse.unibuc.ro
+    email: ioana.david@unibuc.ro
     affiliations:
       - id: ub
         name: University of Bucharest
@@ -21,7 +21,7 @@ author:
         department: Department of Psychology
   - name: George Gunnesch-Luca
     corresponding: true
-    email: george.gunnesch-luca@fpse.unibuc.ro
+    email: george.gunnesch-luca@unibuc.ro
     affiliations:
       - ref: ub
 author-note:

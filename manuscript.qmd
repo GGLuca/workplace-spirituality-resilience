@@ -4,7 +4,7 @@ shorttitle: "Spirituality and Resilient Behavior at Work"
 author:
   - name: Ioana David
     orcid: 0000-0001-8770-0963
-    email: ioana.david@fpse.unibuc.ro
+    email: ioana.david@unibuc.ro
     affiliations:
       - id: ub
         name: University of Bucharest
@@ -31,7 +31,7 @@ author:
         country: Germany
   - name: George Gunnesch-Luca
     corresponding: true
-    email: george.gunnesch-luca@fpse.unibuc.ro
+    email: george.gunnesch-luca@unibuc.ro
     orcid: 0000-0002-7563-8020
     affiliations:
       - ref: ub
@@ -53,7 +53,7 @@ bibliography: references.bib
 floatsintext: false   # APA manuscript: tables and figures after the references
 mask: false
 format:
-  apaquarto-docx: default
+#  apaquarto-docx: default
   apaquarto-pdf: default
 landscape-tables: [tbl-cfa, tbl-invariance, tbl-models]   # PDF: these tables on a landscape page (landscape.lua)
 filters:
