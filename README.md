@@ -5,7 +5,6 @@ Data, analysis code and Electronic Supplementary Material (ESM) for:
 > David, I., Iliescu, D., Soucek, R., & Gunnesch-Luca, G. (2026). *Personal workplace spirituality and resilient behavior at work: A cross-cultural Bayesian study* [Manuscript submitted for publication].
 
 Preprint: [link to follow]
-Archived version (Zenodo DOI): [link to follow]
 
 ## What the study does
 
