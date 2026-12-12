@@ -23,8 +23,9 @@ Employees from Romania (*n* = 510), Germany (*n* = 240) and the United States (*
 | `Data/sample_description.rds` | Group counts and percentages for the sample description in the Method section (no individual data). |
 | `R/02_models.R` | Multiple imputation and the three regression models. |
 | `R/03_invariance.R` | Confirmatory factor analyses and measurement invariance (alignment). |
+| `R/04_summaries.R` | R², posterior intervals, equivalence test and figure draws from the fitted models. |
 | `R/apa_tbl.R` | Helper for APA tables in PDF and Word. |
-| `Models/` | Small saved results: imputations, convergence diagnostics, invariance results, prior-only model. |
+| `Models/` | Small saved results: imputations, convergence diagnostics, invariance results, model summaries, prior-only model. |
 | `ESM/esm.qmd`, `ESM/esm.html` | The ESM: software, priors, convergence, posterior predictive check, prior sensitivity, session information. Open `esm.html` in a browser to read it without R. |
 
 `Data/joint_data.csv` contains everything the models use.
@@ -34,15 +35,11 @@ Employees from Romania (*n* = 510), Germany (*n* = 240) and the United States (*
 You need R (we used 4.6.2), Quarto, and CmdStan (we used 2.40.0) with the R packages listed in the ESM (Session Information).
 
 1. Open `workplace-spirituality-resilience.Rproj`.
-2. Run `R/02_models.R`. It imputes the missing values (100 data sets) and fits the three models. 
+2. Render the paper: `quarto render manuscript.qmd`. It reads the saved results in `Models/`, so no model has to be fitted first.
 
-It writes `Models/model1.rds`, `model2.rds` and `model3.rds`. These fits (100–130 MB each) are too large for GitHub, so you make them yourself.
+3. To redo the analyses from the data: run `R/02_models.R` (imputation and the three models; the fits, 100–130 MB each, are too large for GitHub), then `R/04_summaries.R` (R², intervals and figure draws from the fits), and `R/03_invariance.R` (measurement invariance).
 
-3. Optional: run `R/03_invariance.R`. Its result, `Models/invariance.rds`, is already included.
-
-4. Render the paper: `quarto render manuscript.qmd`
-
-5. Render the ESM: `quarto render ESM/esm.qmd`
+4. Render the ESM: `quarto render ESM/esm.qmd` (needs the model fits from step 3).
 
 Seeds are fixed (2026).
 
