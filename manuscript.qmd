@@ -52,6 +52,7 @@ keywords: [workplace spirituality, resilience, cross-cultural, bayes]
 bibliography: references.bib
 floatsintext: false   # APA manuscript: tables and figures after the references
 mask: false
+papersize: a4   # A4: the author note fits on the title page
 format:
 #  apaquarto-docx: default
   apaquarto-pdf: default
