@@ -24,6 +24,9 @@ author:
     email: george.gunnesch-luca@fpse.unibuc.ro
     affiliations:
       - ref: ub
+author-note:
+  disclosures:
+    authorship-agreements: Ioana David and Dragoș Iliescu contributed equally to this work and share first authorship.
 format:
   apaquarto-html:
     embed-resources: true
@@ -43,7 +46,7 @@ execute:
 
 ```{r}
 #| label: setup
-# Reads the results of R/01-03 (Data/, Models/); slow chunks are cached.
+# Reads the results of R/02-03 (Models/); slow chunks are cached.
 library(tidyverse)
 library(brms)
 library(posterior)
@@ -94,7 +97,7 @@ All analyses were run in R (version `r r_version`). The Bayesian regression mode
 
 Missing values were imputed with *mice*, using predictive mean matching to create `r imp$m` imputed data sets (seed `r imp$seed`). Each of the three regression models was then fitted to every imputed data set, with `r word(chains_imp)` chains of `r big(n_iter)` iterations each. The first `r big(n_warmup)` iterations of each chain were warm-up (seed `r brms_seed`). Each model therefore rests on `r big(n_chains)` chains and `r big(n_draws)` posterior draws, pooled over the imputed data sets for inference.
 
-The analysis runs in three scripts, followed by the two documents that report the results (@tbl-scripts). Every number, table and figure in the article and in this supplement is computed from the results of these scripts; none is typed by hand. Fitting all models takes about 4 minutes on a standard desktop computer.
+The analysis runs in three scripts, followed by the two documents that report the results (@tbl-scripts). The repository starts from the prepared data set; the first script needs the raw files and is not shared. Every number, table and figure in the article and in this supplement is computed from the results of these scripts; none is typed by hand. Fitting all models takes about 4 minutes on a standard desktop computer.
 
 The data and code are available at <https://github.com/ggluca/workplace-spirituality-resilience>.
 
@@ -103,7 +106,7 @@ The data and code are available at <https://github.com/ggluca/workplace-spiritua
 #| tbl-cap: "Order of the analysis scripts and what each produces."
 scripts <- tribble(
   ~Step, ~File,                ~`What it does`,                                                      ~Output,
-  "1",   "R/01_data.R",        "Reads, cleans and merges the three samples; computes scale scores (needs the raw files, not shared)", "Data/joint_data.csv, sample_description.rds",
+  "1",   "R/01_data.R (not in the repository)", "Reads, cleans and merges the three samples; computes scale scores from the raw files", "Data/joint_data.csv, Data/sample_description.rds",
   "2",   "R/02_models.R",      "Multiple imputation and the three regression models",               "Models/imputations.rds, model1-3.rds, diagnostics.rds",
   "3",   "R/03_invariance.R",  "Confirmatory factor analyses and measurement invariance",           "Models/invariance.rds",
   "4",   "manuscript.qmd",     "Article text, tables and figures",                                  "manuscript.pdf, manuscript.docx",
@@ -285,7 +288,7 @@ powerscale_plot_dens(ps_1,
 ```{r}
 #| label: session-info
 # Packages used only in R/01-03 and the manuscript, so that they are listed too
-for (pkg in c("haven", "psych", "mice", "lavaan", "sirt", "ggdist", "patchwork", "flextable")) {
+for (pkg in c("psych", "mice", "lavaan", "sirt", "ggdist", "patchwork", "flextable")) {
   loadNamespace(pkg)
 }
 

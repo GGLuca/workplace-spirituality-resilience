@@ -8,7 +8,7 @@
 #
 # Reads Data/joint_data.csv (made from the raw files by R/01_data.R).
 #
-# Runtime: about 20-40 minutes on a laptop (3 models x 100 imputations).
+# Runtime: about 4 minutes on a desktop computer (3 models x 100 imputations).
 # brms prints "Fitting imputed model 1 ... 100" for each model, so you can
 # follow the progress. Fitted models are saved to Models/ as they finish;
 # running the script again loads them instead of refitting (delete
