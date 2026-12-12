@@ -8,7 +8,8 @@ manuscript.pdf
 manuscript.docx
 *_cache/
 *_files/
-*.tex
+/manuscript.tex
+ESM/esm.tex
 /.quarto/
 ESM/esm.pdf
 ESM/esm.docx
