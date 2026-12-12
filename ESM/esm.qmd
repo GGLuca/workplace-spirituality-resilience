@@ -59,7 +59,7 @@ This supplement follows the Bayesian Analysis Reporting Guidelines [BARG\; @krus
 
 # Software and Reproducibility
 
-<!-- BARG step 6. Versions read from the model objects ($version), seeds (mice 2026, brms 2026), the order of the scripts (R/01_data.R → R/02_models.R → R/03_invariance.R → manuscript.qmd / esm.qmd), what each produces, and the data/code link (Zenodo, to be decided). -->
+<!-- BARG step 6. Versions read from the model objects ($version), seeds (mice 2026, brms 2026), the order of the scripts (R/01_data.R → R/02_models.R → R/03_invariance.R → manuscript.qmd / esm.qmd), what each produces, and the data/code link (GitHub repository). -->
 
 ```{r}
 #| label: software-numbers
@@ -96,7 +96,7 @@ Missing values were imputed with *mice*, using predictive mean matching to creat
 
 The analysis runs in three scripts, followed by the two documents that report the results (@tbl-scripts). Every number, table and figure in the article and in this supplement is computed from the results of these scripts; none is typed by hand. Fitting all models takes about 4 minutes on a standard desktop computer.
 
-The data and code are available at \[link to be added\].
+The data and code are available at <https://github.com/ggluca/workplace-spirituality-resilience>.
 
 ```{r}
 #| label: tbl-scripts

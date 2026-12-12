@@ -235,7 +235,7 @@ Given the cross-cultural design of the study, we further examined whether the as
 
 ## Data Analysis, Code and Availability
 
-We used R (version 4.6.2) and RStudio (version 2026.11.0). Bayesian regression analyses were run using Stan (CmdStan version 2.40.0) for Markov Chain Monte Carlo (MCMC) probability sampling [@stan_2026], together with *brms* [version 2.24.0, @burkner_2017] and *CmdStanR* (version 0.9.0) as an interface. Missing values were imputed with *mice* (version 3.20.0), and measurement invariance was examined with *lavaan* [version 0.7.3\; @rosseel_2012] and *sirt* [version 4.2-133\; @robitzsch_2025]. The data and syntax needed to reproduce the computations in this paper are available for download at ([OSF link to be created]{.mark}). The results are reported using the Bayesian Analysis Reporting Guidelines [BARG, see @kruschke_2021].
+We used R (version 4.6.2) and RStudio (version 2026.11.0). Bayesian regression analyses were run using Stan (CmdStan version 2.40.0) for Markov Chain Monte Carlo (MCMC) probability sampling [@stan_2026], together with *brms* [version 2.24.0, @burkner_2017] and *CmdStanR* (version 0.9.0) as an interface. Missing values were imputed with *mice* (version 3.20.0), and measurement invariance was examined with *lavaan* [version 0.7.3\; @rosseel_2012] and *sirt* [version 4.2-133\; @robitzsch_2025]. The data and syntax needed to reproduce the computations in this paper are available at <https://github.com/ggluca/workplace-spirituality-resilience>. The results are reported using the Bayesian Analysis Reporting Guidelines [BARG, see @kruschke_2021].
 
 ## Bayesian Inference
 
