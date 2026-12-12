@@ -1,0 +1,683 @@
+---
+title: "Personal Workplace Spirituality and Resilient Behavior at Work: A Cross-Cultural Bayesian Study"
+shorttitle: "Spirituality and Resilient Behavior at Work"
+author:
+  - name: Ioana David
+    orcid: 0000-0001-8770-0963
+    email: ioana.david@fpse.unibuc.ro
+    affiliations:
+      - id: ub
+        name: University of Bucharest
+        department: Department of Psychology and Cognitive Science
+        address: 90 Panduri St.
+        city: Bucharest
+        country: Romania
+        postal-code: "050663"
+      - id: psyrel
+        name: University of Bucharest
+        department: Laboratory for Studies in the Psychology of Religion – PSYREL
+        city: Bucharest
+        country: Romania
+  - name: Dragoș Iliescu
+    orcid: 0000-0002-5958-3920
+    affiliations:
+      - ref: ub
+  - name: Roman Soucek
+    orcid: 0000-0002-9877-1414
+    affiliations:
+      - name: MSH Medical School Hamburg
+        department: Department of Psychology
+        city: Hamburg
+        country: Germany
+  - name: George Gunnesch-Luca
+    corresponding: true
+    email: george.gunnesch-luca@fpse.unibuc.ro
+    orcid: 0000-0002-7563-8020
+    affiliations:
+      - ref: ub
+author-note:
+  status-changes:
+    affiliation-change: ~
+    deceased: ~
+  disclosures:
+    study-registration: ~
+    data-sharing: ~
+    related-report: ~
+    conflict-of-interest: ~
+    financial-support: ~
+    gratitude: ~
+    authorship-agreements: ~
+abstract: "Workplace resilience is a key psychological capacity that enables employees to adapt, recover, and sustain functioning under occupational stress. Drawing on Conservation of Resources theory, the present study examined personal workplace spirituality as a meaning-based psychological resource associated with resilient behavior at work. Using a cross-cultural and Bayesian analytical framework, data were collected from employed participants in the United States (*N* = 269), Germany (*N* = 240), and Romania (*N* = 510). Workplace spirituality was assessed using the Spirit at Work Scale, and resilient behavior was measured with the Resilient Behavior at Work Scale. Measurement invariance across language versions was established using the alignment method. Bayesian linear regression models were estimated to examine the association between workplace spirituality and resilient behavior and to test for cross-national differences in this association. Results indicated a high posterior probability that workplace spirituality was positively associated with resilient behavior at work. This association was robust and of comparable magnitude across all three national contexts, with no meaningful differences in slope estimates between countries. Bayesian model estimates demonstrated moderate explanatory power and low uncertainty around the parameter of interest. These findings suggest that personal workplace spirituality may function as a stable meaning-based psychological resource supporting resilient behavior across diverse cultural contexts. By positioning resilience as a central outcome and applying a cross-cultural Bayesian approach, the present study contributes to occupational health psychology by addressing key conceptual and methodological limitations in prior research. Implications for theory, research, and practice are discussed."
+keywords: [workplace spirituality, resilience, cross-cultural, bayes]
+bibliography: references.bib
+floatsintext: false   # APA manuscript: tables and figures after the references
+mask: false
+format:
+  apaquarto-docx: default
+  apaquarto-pdf: default
+landscape-tables: [tbl-cfa, tbl-invariance, tbl-models]   # PDF: these tables on a landscape page (landscape.lua)
+filters:
+  - path: landscape.lua
+    at: post-finalize
+header-includes:
+  - \usepackage{pdflscape}
+  - \usepackage{threeparttable}
+  - \usepackage{threeparttablex}
+  - \usepackage{booktabs}
+  - \usepackage{multirow}
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+library(tidyverse)
+source("R/apa_tbl.R")  # APA tables: papaja in PDF, flextable in Word
+
+# The analysis data (one row per person) and the group counts for the
+# sample description, both written by R/01_data.R from the raw files
+joint_data <- read_csv("Data/joint_data.csv", show_col_types = FALSE) %>% 
+  mutate(country = factor(country, levels = c("Romania", "Germany", "USA")))
+desc <- read_rds("Data/sample_description.rds")
+```
+
+```{r}
+#| label: method-numbers
+
+library(papaja)
+
+# Cronbach's alpha: psych::alpha() on the items, raw alpha (written with
+# psych:: and not loaded, because psych would mask ggplot2::alpha)
+alpha <- function(items) psych::alpha(items)$total$raw_alpha
+
+# Every table has one row per country or category, so the text can pick a
+# value with [row, column], e.g. measures["USA", "spi_m"].
+# pct0 / pct1 / pct2 = the same percentage with 0, 1 or 2 decimals.
+
+## Measures ---------------------------------------------------------------
+
+measures <- joint_data %>% 
+  group_by(country) %>% 
+  summarise(spi_m  = apa_num(mean(spirituality, na.rm = TRUE), digits = 2),
+            spi_sd = apa_num(sd(spirituality, na.rm = TRUE),   digits = 2),
+            spi_a  = apa_num(alpha(pick(saws_1:saws_18)),      gt1 = FALSE),
+            res_m  = apa_num(mean(resilience, na.rm = TRUE),   digits = 2),
+            res_sd = apa_num(sd(resilience, na.rm = TRUE),     digits = 2),
+            res_a  = apa_num(alpha(pick(rbw_1:rbw_8)),         gt1 = FALSE)) %>% 
+  column_to_rownames("country")
+
+# The US resilience score uses all 16 items, so its alpha does too
+# (named one by one: after stacking, rbw_9 to rbw_16 sit at the end of
+# joint_data, so a range rbw_1:rbw_16 would pick up other columns)
+us_rbw <- joint_data %>% 
+  filter(country == "USA") %>% 
+  select(rbw_1,  rbw_2,  rbw_3,  rbw_4,  rbw_5,  rbw_6,  rbw_7,  rbw_8,
+         rbw_9,  rbw_10, rbw_11, rbw_12, rbw_13, rbw_14, rbw_15, rbw_16)
+
+measures["USA", "res_a"] <- apa_num(alpha(us_rbw), gt1 = FALSE)
+
+## Sample size, age and gender --------------------------------------------
+
+samples <- joint_data %>% 
+  group_by(country) %>% 
+  summarise(n          = n(),
+            age_m      = apa_num(mean(age, na.rm = TRUE), digits = 2),
+            age_sd     = apa_num(sd(age, na.rm = TRUE),   digits = 2),
+            men_n      = sum(gender == 1, na.rm = TRUE),
+            women_n    = sum(gender == 2, na.rm = TRUE),
+            men_pct0   = apa_num(100 * men_n / n,   digits = 0),
+            men_pct1   = apa_num(100 * men_n / n,   digits = 1),
+            women_pct1 = apa_num(100 * women_n / n, digits = 1)) %>% 
+  column_to_rownames("country")
+
+## Germany ----------------------------------------------------------------
+
+de_invited <- 559   # invitations sent (Becker, 2019); not in the data
+de_rate    <- apa_num(100 * samples["Germany", "n"] / de_invited, digits = 2)
+
+# Percentages of all 240 respondents
+de_tenure <- desc$de_tenure %>% 
+  mutate(pct2 = apa_num(100 * n / sum(n), digits = 2)) %>% 
+  filter(!is.na(tenure)) %>% 
+  column_to_rownames("tenure")   # 5 = more than 15 years
+
+de_school <- desc$de_school %>% 
+  mutate(pct0 = apa_num(100 * n / sum(n), digits = 0),
+         pct1 = apa_num(100 * n / sum(n), digits = 1)) %>% 
+  filter(!is.na(school)) %>% 
+  column_to_rownames("school")
+
+de_degree <- desc$de_degree %>% 
+  mutate(pct0 = apa_num(100 * n / sum(n), digits = 0)) %>% 
+  filter(!is.na(degree)) %>% 
+  column_to_rownames("degree")
+
+# Religion: percentages of those who reported a denomination
+de_religion <- desc$de_religion %>% 
+  filter(!is.na(religion)) %>% 
+  mutate(pct0 = apa_num(100 * n / sum(n), digits = 0)) %>% 
+  column_to_rownames("religion")
+
+de_rel_n <- sum(de_religion$n)
+de_other <- apa_num(100 * (de_religion["Islam", "n"] + de_religion["Buddhismus", "n"]) / de_rel_n,
+                    digits = 0)
+
+## United States ----------------------------------------------------------
+
+# Percentages of all 268 respondents
+us_employment <- desc$us_employment %>% 
+  mutate(pct1 = apa_num(100 * n / sum(n), digits = 1)) %>% 
+  column_to_rownames("employment")
+
+us_education <- desc$us_education %>% 
+  mutate(pct0 = apa_num(100 * n / sum(n), digits = 0),
+         pct1 = apa_num(100 * n / sum(n), digits = 1)) %>% 
+  column_to_rownames("education")
+
+us_religion <- desc$us_religion %>% 
+  mutate(pct0 = apa_num(100 * n / sum(n), digits = 0)) %>% 
+  column_to_rownames("religion")
+
+## Romania ----------------------------------------------------------------
+
+# Percentages of all 510 respondents
+ro_occupation <- desc$ro_occupation %>% 
+  mutate(pct1 = apa_num(100 * n / sum(n), digits = 1)) %>% 
+  column_to_rownames("occupation")
+
+ro_education <- desc$ro_education %>% 
+  mutate(pct0 = apa_num(100 * n / sum(n), digits = 0)) %>% 
+  column_to_rownames("education")
+
+ro_religion <- desc$ro_religion %>% 
+  mutate(pct0 = apa_num(100 * n / sum(n), digits = 0),
+         pct1 = apa_num(100 * n / sum(n), digits = 1)) %>% 
+  column_to_rownames("religion")
+
+# Employed = everyone except the unemployed or retired
+ro_employed <- apa_num(100 - 100 * ro_occupation["somer/ pensionar", "n"] / samples["Romania", "n"],
+                       digits = 1)
+
+# Doctoral and post-doctoral studies together
+ro_doctoral <- apa_num(100 * (ro_education["studii doctorale", "n"] +
+                              ro_education["studii post-doctorale", "n"]) / samples["Romania", "n"],
+                       digits = 0)
+```
+
+
+Contemporary work environments are increasingly characterized by high job demands, rapid change, and persistent uncertainty, placing substantial strain on employees' psychological health. Research in occupational health psychology has consistently emphasized that exposure to such stressors does not uniformly result in impaired functioning, as employees differ markedly in their capacity to adapt, recover, and maintain functioning under pressure. Consequently, identifying personal resources that support adaptive functioning under occupational stress remains a central concern of the field.
+
+Within this context, resilience has emerged as a key construct in occupational health psychology. @good_2025 found meta-analytic support for the relationship between resilience and the following four outcome domains: performance, job attitudes, psychological well-being, and physical health. For example, resilience has been associated with lower levels of emotional exhaustion [@shoss_2018] and positively correlated with work engagement [@malik_2020]. Resilience is commonly conceptualized as a dynamic capacity enabling individuals to sustain or regain effective functioning in the face of occupational adversity. In this sense, @voss_2025 demonstrated that resilience can offset the negative consequences of high work intensity, thus protecting well-being.
+
+Resource-based perspectives, most notably Conservation of Resources (COR) theory [@hobfoll_1989; @hobfoll_2018], conceptualize resilience as being supported by the accumulation and mobilization of personal resources that protect against resource loss and facilitate recovery following stress exposure. From this perspective, understanding which personal resources contribute to resilience is particularly relevant in contemporary work settings characterized by sustained demands and uncertainty.
+
+Alongside cognitive and emotional resources, meaning-related personal resources have received increasing attention in occupational research. Experiences of meaning, purpose, and value congruence at work have been linked to psychological well-being and reduced strain [e.g., @lipswiersma_2023]. Within this broader domain, spirituality has been conceptualized as a personal orientation involving the search for meaning, purpose, and connectedness, which may or may not be expressed through formal religious beliefs or practices. Importantly, contemporary scholarship distinguishes spirituality from institutional religiosity, emphasizing its subjective and individualized nature [@dik_2024].
+
+Empirical research examining spirituality in work contexts has expanded substantially over the past two decades. Recent integrative and systematic reviews indicate that spirituality-related constructs are consistently associated with indicators of psychological well-being, engagement, and reduced burnout [@obregon_2022; @dik_2024]. At the same time, these reviews converge on several persistent limitations. First, conceptual fragmentation remains widespread, with spirituality operationalized in diverse and sometimes overlapping ways. Second, the literature is dominated by cross-sectional and single-country studies, limiting conclusions regarding generalizability across cultural contexts. Third, and of particular relevance to occupational health psychology, resilience has rarely been examined as a central outcome, instead of being inferred indirectly through related constructs such as stress, burnout, or general well-being.
+
+This omission is theoretically consequential. COR theory explicitly suggests that meaning-based resources may play an important role in protecting individuals against resource loss and facilitating adaptive responses to stress. Despite this theoretical plausibility, relatively few studies have directly examined whether spirituality functions as a personal psychological resource associated with resilient behavior at work. As a result, the role of spirituality in resilience processes remains empirically underexamined, particularly within rigorous occupational health psychology frameworks.
+
+Methodological limitations further constrain the existing literature. Recent reviews have highlighted the predominance of frequentist analytic approaches and cautioned against overconfident inference based solely on null hypothesis significance testing [@dik_2024]. In response, there have been increasing calls within psychology for complementary inferential frameworks that allow for probabilistic interpretation of effects and more explicit treatment of uncertainty [@kruschke_2021; @vandeschoot_2017]. Bayesian methods are especially well suited for cross-cultural occupational research, where parameter uncertainty and sample heterogeneity warrant careful modeling.
+
+Against this background, the present study examines personal workplace spirituality as a meaning-based psychological resource associated with resilient behavior at work, adopting a cross-cultural and Bayesian approach. Using samples from the United States, Germany, and Romania, the study investigates whether spirituality is probabilistically associated with resilience and whether this association varies across cultural contexts. By positioning resilience as a focal outcome, employing rigorous measurement invariance procedures, and applying Bayesian regression modeling, the present research directly addresses key conceptual, methodological, and empirical gaps identified in recent occupational health psychology literature.
+
+Drawing on COR theory, we tested the following hypotheses:
+
+**Hypothesis 1.** Personal workplace spirituality is positively associated with resilient behavior at work.
+
+Given the cross-cultural design of the study, we further examined whether the association between workplace spirituality and resilience is consistent across national contexts.
+
+**Hypothesis 2.** The association between workplace spirituality and resilient behavior at work does not differ meaningfully across countries.
+
+# Methods
+
+## Data Analysis, Code and Availability
+
+We used R (version 4.6.2) and RStudio (version 2026.11.0). Bayesian regression analyses were run using Stan (CmdStan version 2.40.0) for Markov Chain Monte Carlo (MCMC) probability sampling [@stan_2026], together with *brms* [version 2.24.0, @burkner_2017] and *CmdStanR* (version 0.9.0) as an interface. Missing values were imputed with *mice* (version 3.20.0), and measurement invariance was examined with *lavaan* [version 0.7.3\; @rosseel_2012] and *sirt* [version 4.2-133\; @robitzsch_2025]. The data and syntax needed to reproduce the computations in this paper are available for download at ([OSF link to be created]{.mark}). The results are reported using the Bayesian Analysis Reporting Guidelines [BARG, see @kruschke_2021].
+
+## Bayesian Inference
+
+We used a Bayesian analytical framework for two reasons. First, Bayesian estimation provides full posterior distributions over the parameters of interest, enabling direct probabilistic statements about effect magnitude and uncertainty rather than relying on dichotomous significance decisions [@kruschke_2021]. Second, and relevant to the present study, Bayesian methods allow us to evaluate evidence in favor of the null hypothesis, for example by testing whether a posterior distribution falls within a region of practical equivalence to zero [@kruschke_2018]. Results are reported following the Bayesian Analysis Reporting Guidelines [BARG\; @kruschke_2021].
+
+## Measures
+
+**Workplace Spirituality.** Workplace spirituality was measured using the Spirit at Work Scale [SAWS\; @kinjerski_2006]. It measures this specific facet of spirituality with 18 items. Examples include: *“My spiritual beliefs play an important role in everyday decisions that I make at work”*, or *“I receive inspiration or guidance from a Higher Power about my work”*. Item response range is 1 = *“Completely untrue”*, to 6 = *“Completely true”*. Sample specific psychometric characteristics: *M* = `r measures["USA", "spi_m"]`; *SD* = `r measures["USA", "spi_sd"]` with an internal consistency $\alpha$ = `r measures["USA", "spi_a"]`, for the US sample, *M* = `r measures["Germany", "spi_m"]`; *SD* = `r measures["Germany", "spi_sd"]`, $\alpha$ = `r measures["Germany", "spi_a"]` for the German sample and *M* = `r measures["Romania", "spi_m"]`; *SD* = `r measures["Romania", "spi_sd"]`, with $\alpha$ = `r measures["Romania", "spi_a"]` for the sample obtained from Romania.
+
+**Resilience**. We used the Resilient Behavior at Work Scale [@soucek_2015]. The specifically developed and validated instrument measures resilient behavior in the workplace and its dimensions using eight items. In the US sample, participants completed a 16-item version that contains these eight items; the US resilience score is the mean of all 16 items, whereas the measurement invariance analyses used only the eight items common to all three samples. Examples include: *“I perceive problems at work as opportunities to deploy my skills.”*, or *“In case of difficult tasks at work, I keep my goal in mind and do not let myself get distracted.”*, on which participants give a rating that ranges from 1 = *“Does not apply at all”* to 7 = *“Applies completely”*. Sample specific data includes: *M* = `r measures["USA", "res_m"]`; *SD* = `r measures["USA", "res_sd"]` with an internal consistency $\alpha$ = `r measures["USA", "res_a"]`, for the US sample (16 items), *M* = `r measures["Germany", "res_m"]`; *SD* = `r measures["Germany", "res_sd"]`, $\alpha$ = `r measures["Germany", "res_a"]` for the German sample, and *M* = `r measures["Romania", "res_m"]`; *SD* = `r measures["Romania", "res_sd"]`, with $\alpha$ = `r measures["Romania", "res_a"]` for the Romanian sample.
+
+# Samples, Data Collection Procedures
+
+## Germany
+
+For this study, the participants were recruited from a large international, insurance services company in the southern German state of Bavaria using an online questionnaire. After obtaining consent, the participants received an email invitation that contained a URL directing to the form. We sent the employees a total of `r de_invited` emails, a process that resulted in `r samples["Germany", "n"]` responses (i.e., a `r de_rate`% response rate).
+
+The sample has an asymmetrical gender distribution—with men being over-represented (`r samples["Germany", "men_pct1"]`%). Mean age was *M* = `r samples["Germany", "age_m"]` years (*SD* = `r samples["Germany", "age_sd"]`). The vast majority were full-time employed (\> 95%) and reported work tenure of over 15 years (`r de_tenure["5", "pct2"]`%). The *Mittlere Reife* (which is a rough equivalent to the U.S. high school diploma) was the largest educational category in the sample, with *n* = `r de_school["Realschulabschluss (Mittlere Reife)", "n"]` (`r de_school["Realschulabschluss (Mittlere Reife)", "pct1"]`%), followed by *Abitur* (German designation for the successful completion of secondary education)—reported by `r de_school["(Fach-) Abitur", "n"]` respondents, about `r de_school["(Fach-) Abitur", "pct0"]`% of the sample. Higher education was reported by around `r de_degree["Studium", "pct0"]`% of the respondents. Lastly, of the `r de_rel_n` respondents who reported a denomination, the vast majority identified as being Christian (`r de_religion["Katholisch", "pct0"]`% Catholic, `r de_religion["Evangelisch", "pct0"]`% Protestant), followed by Atheists (`r de_religion["Atheismus", "pct0"]`%) and the remaining \~`r de_other`% of the sample being made up by Muslims and Buddhists.
+
+## United States
+
+The US sample was obtained through the online sampling platform Prolific. After obtaining consent, the participants had access to the online questionnaire. Participant selection filters were set to US territory, and a good understanding of the English language. Our final sample size, after trimming out responses that showed time-outs (8 in total), was 269 respondents.
+
+The sample comprises `r samples["USA", "women_n"]` (`r samples["USA", "women_pct1"]`%) women and `r samples["USA", "men_n"]` (`r samples["USA", "men_pct1"]`%) men, with the mean sample age being *M* = `r samples["USA", "age_m"]` (*SD* = `r samples["USA", "age_sd"]`). The majority is employed full-time (`r us_employment["Employed Full-Time", "pct1"]`%), with `r us_employment["Employed Part-Time", "n"]` reporting part-time arrangements (`r us_employment["Employed Part-Time", "pct1"]`%). Fifteen percent (`r us_employment["Seeking opportunities", "n"]`) were seeking opportunities, and the rest were retired (`r us_employment["Retired", "n"]`) or did not answer (`r us_employment["Prefer not to say", "n"]`). A relative majority has a bachelor’s degree (`r us_education["Bachelor's Degree", "pct1"]`%); High-school (`r us_education["High School", "pct0"]`%), trade school (`r us_education["Trade School", "pct1"]`%), master’s degree (`r us_education["Master's Degree", "pct1"]`%) or PhD levels (`r us_education["Ph.D. or higher", "pct1"]`%) were also reported. Christians represent `r us_religion["Christianity", "pct0"]`% of the sample, followed by people who describe themselves as spiritual but not religious (`r us_religion["Spiritual but not religious", "pct0"]`%), Agnostics with `r us_religion["Agnostic", "pct0"]`%, Atheists (`r us_religion["Atheism", "pct0"]`%), with the rest of the sample belonging to either Judaism (\~`r us_religion["Judaism", "pct0"]`%), Islam (\<1%), Buddhism (\<1%) or preferring not to answer.
+
+## Romania
+
+The Romanian sample is the largest one in this series of studies (with *N* = `r samples["Romania", "n"]`) and was also collected using online questionnaires. One category of participants comprised students enrolled in psychology programs at the University of Bucharest who participated in exchange for course credits. A prerequisite for their participation was current employment, irrespective of their field of occupation. Another subset of participants was recruited using snowball sampling method: these student participants were tasked with disseminating questionnaires to acquaintances who also met the employment criterion. Notably, all participation was voluntary, and informed consent was obtained from all participants prior to their involvement in the study.
+
+Within this sample men are in the minority (`r samples["Romania", "men_pct0"]`%, *n* = `r samples["Romania", "men_n"]`), with mean sample age being *M* = `r samples["Romania", "age_m"]` (*SD* = `r samples["Romania", "age_sd"]`). It is also characterized by almost full employment (`r ro_employed`%) and is occupationally very diverse: sales (`r ro_occupation["vanzari", "pct1"]`%), economists (`r ro_occupation["economist", "pct1"]`%), teachers (`r ro_occupation["cadru didactic", "pct1"]`%), engineers (`r ro_occupation["inginer", "pct1"]`%), IT sector (`r ro_occupation["IT", "pct1"]`%) or medical staff (`r ro_occupation["medical", "pct1"]`%). From an educational standpoint, the sample is made up of high school graduates (`r ro_education["studii liceale", "pct0"]`%) and people with a bachelor’s or master’s degree (`r ro_education["studii universitare", "pct0"]`% and `r ro_education["studii masterale", "pct0"]`%, respectively). Individuals with doctoral or post-doctoral studies are also present (\~`r ro_doctoral`%). Christian Eastern Orthodox make about `r ro_religion["ortodox", "pct0"]`% of the sample (reflecting the estimated prevalence within Romania), followed by Atheists (`r ro_religion["ateu", "pct0"]`%), and Agnostics (`r ro_religion["agnostic", "pct0"]`%). Christian Protestants (`r ro_religion["protestant", "pct1"]`%) and Roman-Catholics (`r ro_religion["romano-catolic", "pct1"]`%) are also present.
+
+# Results
+
+## Measurement Invariance
+
+```{r}
+#| label: invariance-tables
+
+res <- read_rds("Models/invariance.rds")
+
+# Fit indices of one model as APA text
+fit_values <- function(x) {
+  c(chi   = apa_num(x[["chisq"]], digits = 2),
+    df    = apa_num(x[["df"]],    digits = 0),
+    cfi   = apa_num(x[["cfi"]],   digits = 3, gt1 = FALSE),
+    tli   = apa_num(x[["tli"]],   digits = 3, gt1 = FALSE),
+    rmsea = apa_num(x[["rmsea"]], digits = 3, gt1 = FALSE),
+    srmr  = apa_num(x[["srmr"]],  digits = 3, gt1 = FALSE))
+}
+
+# Median [min–max] of a set of values
+median_range <- function(x, digits, gt1 = TRUE) {
+  paste0(apa_num(median(x), digits = digits, gt1 = gt1), " [",
+         apa_num(min(x),    digits = digits, gt1 = gt1), "–",
+         apa_num(max(x),    digits = digits, gt1 = gt1), "]")
+}
+
+# Alignment summaries for one scale
+align_values <- function(a) {
+  es <- a$aligned$es.invariance
+  c(med_load = median_range(a$aligned$lambda.aligned, 2),
+    med_int  = median_range(a$aligned$nu.aligned, 2),
+    inv_load = apa_num(100 - a$constrained$lambda_list$prop_noninvariance, digits = 2),
+    inv_int  = apa_num(100 - a$constrained$nu_list$prop_noninvariance,     digits = 2),
+    r2_load  = apa_num(es["R2", "loadings"],   digits = 3, gt1 = FALSE),
+    r2_int   = apa_num(es["R2", "intercepts"], digits = 3, gt1 = FALSE))
+}
+
+rbw_simple  <- fit_values(res$table1$simple[[1]])
+rbw_best    <- fit_values(res$table1$best[[1]])
+saws_simple <- fit_values(res$table1$simple[[2]])
+saws_best   <- fit_values(res$table1$best[[2]])
+rbw_al      <- align_values(res$rbw_align)
+saws_al     <- align_values(res$saws_align)
+
+# Values used inline in the text
+inv <- list(rbw_best      = rbw_best,             saws_best    = saws_best,
+            rbw_inv_load  = rbw_al[["inv_load"]],  rbw_inv_int  = rbw_al[["inv_int"]],
+            saws_inv_load = saws_al[["inv_load"]], saws_inv_int = saws_al[["inv_int"]],
+            rbw_r2_load   = rbw_al[["r2_load"]],   rbw_r2_int   = rbw_al[["r2_int"]],
+            saws_r2_load  = saws_al[["r2_load"]],  saws_r2_int  = saws_al[["r2_int"]])
+
+table1 <- data.frame(scale = c("RBW", "SAWS"),
+                     n     = c("8", "18"),
+                     rbind(rbw_simple, saws_simple),
+                     rbind(rbw_best, saws_best),
+                     eps   = c("3", "5"),
+                     row.names = NULL, check.names = TRUE)
+
+table2 <- data.frame(scale = c("RBW", "SAWS"),
+                     n     = c("8", "18"),
+                     alpha = c(median_range(res$rbw_alpha, 2, gt1 = FALSE),
+                               median_range(res$saws_alpha, 2, gt1 = FALSE)),
+                     rbind(rbw_al, saws_al),
+                     row.names = NULL)
+```
+
+Before estimating the effect size, we conducted several equivalence analyses on both Workplace Spirituality and Workplace Resilience scales to compare their structure across the three different-language forms employed in the three different countries. In many cross-cultural studies, equivalence is tested through multi-group confirmatory factor analysis (MGCFA), which is the procedure of choice for measurement invariance (MI) testing across distinct populations [@millsap_2011; @vandenberg_2002]. However, due to the limitations of the method (cumbersome for any larger number of groups than two), we used the maximum likelihood alignment method (“the alignment method”, AM), as implemented in the R package *sirt* [@robitzsch_2025]. Introduced by @asparouhov_2014 which has rapidly become the gold standard for multi-country comparison of factor structures.
+
+The fit indices for the baseline CFA models, as well as the summary of invariance statistics for the two scales are presented in Table 1 and 2 respectively. For both scales, the simple (no error correlations) baseline models showed inadequate fit. The addition of a small number of error correlations (3 for RBW and 5 for SAWS, added one at a time by the largest modification index) yielded meaningfully improved fit. For the RBW scale, the best baseline model achieved acceptable to good fit (χ² = `r inv$rbw_best['chi']`, df = `r inv$rbw_best['df']`, CFI = `r inv$rbw_best['cfi']`, TLI = `r inv$rbw_best['tli']`, RMSEA = `r inv$rbw_best['rmsea']`, SRMR = `r inv$rbw_best['srmr']`). For the SAWS scale, the best baseline model showed acceptable fit (χ² = `r inv$saws_best['chi']`, df = `r inv$saws_best['df']`, CFI = `r inv$saws_best['cfi']`, TLI = `r inv$saws_best['tli']`, RMSEA = `r inv$saws_best['rmsea']`, SRMR = `r inv$saws_best['srmr']`), which is not uncommon given the scale's length (18 items) and the heterogeneity introduced by cross-cultural data.
+
+Alignment method results indicated that the vast majority of parameters were approximately invariant across the three national groups. For the RBW scale, `r inv$rbw_inv_load`% of loadings and `r inv$rbw_inv_int`% of intercepts were invariant, with invariance effect sizes of R² = `r inv$rbw_r2_load` for loadings and R² = `r inv$rbw_r2_int` for intercepts. For the SAWS scale, `r inv$saws_inv_load`% of loadings and `r inv$saws_inv_int`% of intercepts were invariant (R² = `r inv$saws_r2_load` and `r inv$saws_r2_int`). Taken together, and given that the alignment method tolerates a minority of non-invariant parameters while still supporting meaningful cross-group comparison, both scales can be argued to demonstrate approximate metric invariance across the three language versions. This is a sufficient basis for proceeding with cross-national comparisons of regression coefficients.
+
+
+```{r}
+#| label: tbl-cfa
+#| tbl-cap: "Fit indices for the baseline CFA models of the two scales"
+#| apa-note: "RBW = Resilient Behavior at Work. SAWS = Spirituality at Work Scale. N = Number of items. CFI = Comparative Fit Index. TLI = Tucker–Lewis index. RMSEA = Root Mean Square Error of Approximation. SRMR = Standardized Root Mean Square Residual. ε = Number of error correlations."
+apa_tbl(table1,
+        col.names    = c("", "N", rep(c("χ²", "df", "CFI", "TLI", "RMSEA", "SRMR"), 2), "ε"),
+        col_spanners = list("Simple model (no error correlations)" = c(3, 8),
+                            "Best baseline model" = c(9, 15)),
+        align        = c("l", rep("c", 14)))
+```
+
+```{r}
+#| label: tbl-invariance
+#| tbl-cap: "Summary of invariance statistics for the two scales"
+#| apa-note: "RBW = Resilient Behavior at Work. SAWS = Spirituality at Work Scale. N = Number of items. Median α = median reliability (Cronbach's alpha) over the three countries, with its range; median parameter = median of the aligned item parameters over items and countries, with their range. Parameter invariance status: percentage of item parameters that are approximately invariant after alignment (R package *sirt*), i.e., that deviate from the joint item parameter by at most .40 (loadings) or .20 (intercepts). Invariance R² = effect size of approximate invariance (Asparouhov & Muthén, 2014); 1 indicates full invariance."
+apa_tbl(table2,
+        col.names    = c("", "N", "Median α [Min–Max]",
+                         "Loadings", "Intercepts", "Loadings", "Intercepts", "Loadings", "Intercepts"),
+        col_spanners = list("Median parameter [Min–Max]" = c(4, 5),
+                            "Parameter invariance status (%)" = c(6, 7),
+                            "Invariance R²" = c(8, 9)),
+        align        = c("l", rep("c", 8)))
+```
+
+## Missing Data
+
+```{r}
+#| label: missing-numbers
+# Number of imputed data sets used for the models (R/02_models.R)
+n_imp <- read_rds("Models/imputations.rds")$m   # 100
+```
+
+Missingness accounted for less than 1% of all data. At this level, missing values can be safely treated as Missing Completely at Random [MCAR\; @myers_2011]. Thus, model fitting occurred using `r n_imp` imputed samples [@zhou_2010] that were generated beforehand through Multivariate Imputation via Chained Equations (MICE) with functions from the package *mice* [@vanbuuren_2011] in R. The number of imputations was chosen following the @white_2011 guidelines, where they should approximate the percentage of incomplete cases. Given the negligible rate of missingness, `r n_imp` imputations provide stable pooled estimates.
+
+## The Statistical Model
+
+```{r}
+#| label: results-numbers
+#| cache: true
+#| cache.extra: !expr file.mtime(c("Models/model1.rds", "Models/model3.rds", "Models/imputations.rds"))
+# Numbers in "The Statistical Model", from the re-run models (R/02_models.R).
+# Cached: R-squared per imputed data set takes time, so this chunk
+# only runs again when a model file changes.
+library(brms)
+library(mice)
+library(bayestestR)
+
+model1 <- read_rds("Models/model1.rds")
+model3 <- read_rds("Models/model3.rds")
+imp    <- read_rds("Models/imputations.rds")
+
+## Model 1: effect of spirituality -----------------------------------------
+
+# Posterior median and 89% interval
+m1_fixef <- fixef(model1, robust = TRUE, probs = c(0.055, 0.945))
+m1_b     <- apa_num(m1_fixef["spi_s", "Estimate"], digits = 2)
+m1_b_lo  <- apa_num(m1_fixef["spi_s", "Q5.5"],     digits = 2)
+m1_b_hi  <- apa_num(m1_fixef["spi_s", "Q94.5"],    digits = 2)
+
+# The text says the whole posterior is above zero and virtually all of it
+# above 0.30: stop if that is no longer true
+b_spi <- as_draws_df(model1, variable = "b_spi_s")$b_spi_s
+stopifnot(mean(b_spi > 0) == 1, mean(b_spi > 0.30) > 0.999)
+
+## R-squared ------------------------------------------------------------------
+
+# bayes_R2() on a multiple-imputation model would use only the first imputed
+# data set. So R-squared is computed within each imputed data set, with that
+# set's own draws (chains 4i-3 to 4i = draws 16000(i-1)+1 to 16000i; 40 random
+# draws each), and the 100 x 40 values are pooled.
+pooled_r2 <- function(model) {
+  set.seed(2026)
+  out <- c()
+  for (i in 1:100) {
+    ids <- sample(((i - 1) * 16000 + 1):(i * 16000), 40)
+    r   <- bayes_R2(model, newdata = complete(imp, i), draw_ids = ids, summary = FALSE)
+    out <- c(out, r)
+  }
+  out
+}
+
+r2_1 <- pooled_r2(model1)
+r2_3 <- pooled_r2(model3)
+
+m1_r2    <- apa_num(median(r2_1), digits = 2)
+m1_r2_lo <- apa_num(quantile(r2_1, 0.055), digits = 2)
+m1_r2_hi <- apa_num(quantile(r2_1, 0.945), digits = 2)
+m3_r2    <- apa_num(median(r2_3), digits = 2)
+m3_r2_lo <- apa_num(quantile(r2_3, 0.055), digits = 2)
+m3_r2_hi <- apa_num(quantile(r2_3, 0.945), digits = 2)
+
+# LOO-adjusted R-squared for Model 3, on the first imputed data set with its
+# own 16000 draws (less than 1% of the data are imputed)
+m3_loo <- loo_R2(model3, newdata = complete(imp, 1), draw_ids = 1:16000)
+m3_loo_r2 <- apa_num(m3_loo[1, "Estimate"], digits = 2)
+
+## Equivalence test (H2) -------------------------------------------------------
+
+# HDI + ROPE rule (Kruschke, 2018): share of the 89% HDI of each interaction
+# that lies inside the ROPE of +-0.10. ci_method = "HDI" must be set: for
+# brms models bayestestR uses equal-tailed intervals (ETI) by default.
+rope <- equivalence_test(model3, range = c(-0.10, 0.10), ci = 0.89,
+                         ci_method = "HDI", parameters = ":spi_s") %>% 
+  as.data.frame() %>% 
+  remove_rownames() %>%   # bayestestR returns row names "1", "2"
+  column_to_rownames("Parameter")
+
+rope_de   <- apa_num(100 * rope["b_countryGermany:spi_s", "ROPE_Percentage"], digits = 2)
+rope_us   <- apa_num(100 * rope["b_countryUSA:spi_s",     "ROPE_Percentage"], digits = 2)
+hdi_de_lo <- apa_num(rope["b_countryGermany:spi_s", "CI_low"],  digits = 2)
+hdi_de_hi <- apa_num(rope["b_countryGermany:spi_s", "CI_high"], digits = 2)
+hdi_us_lo <- apa_num(rope["b_countryUSA:spi_s",     "CI_low"],  digits = 2)
+hdi_us_hi <- apa_num(rope["b_countryUSA:spi_s",     "CI_high"], digits = 2)
+
+# Keep the cache small: the models are not needed after this chunk
+rm(model1, model3, b_spi)
+```
+
+The procedure used for estimating the effect size of spirituality ($\beta_{i}$) on resilient behaviors in the workplace ($y_{i}$) consists of a series Bayesian linear regressions that also account for the source of the sample, in order to analyze potential slope differences. We fitted several competing models (see Table 3). The likelihood function for all models assumes a Gaussian generative process for the outcome variable, and spirituality and resilience scores were standardized within each national sample separately prior to model fitting.
+
+For the ($\beta_{i}$) parameters we used a weakly informative N(0,3) prior, i.e., a mean of 0 and a standard deviation of 3. This allows both positive and negative parameter values, and also predicts that 95% of them should fall within $\pm$ 6 *SD*. Prior distributions and prior prediction checks are available in the ESM. For the error around the average expected value ($\sigma$), we used a $half - Cauchy(0,\ 2.5)$ distribution [@gelman_2006]. As such, the joint model specification is:
+
+$$\begin{aligned}
+Resilience_{i} & \sim N\left( \mu_{i},\sigma \right),\text{where} \\
+\mu_{i} & = \beta_{0} + \beta_{1}Spirituality_{i} + \beta_{2}Country_{i} + \beta_{3}Spirituality*Country_{i} \\
+\beta_{0},\beta_{1},\beta_{2},\beta_{3} & \sim N(0,3) \\
+\sigma & \sim half - Cauchy(0,2.5)
+\end{aligned}$$
+
+Table 3 shows the detailed information about the posterior distributions for all regression models, including centrality measures, the lower and upper bounds of the 89% credible interval (HDI), as well as model diagnostics and fit data. For all models, we used MCMC sampling to generate our posterior distributions via four chains. The initial 2000 samples were discarded and the following 4000 per chain were saved. The chains converged (*potential scale reduction factor*; $\widehat{R}$ = 1), displaying good stationarity and were well mixed [@burkner_2017], thus considered to be highly representative of the posterior distributions [@kruschke_2015]. Full model diagnostics including prior and posterior predictive checks, prior sensitivity analysis by power-scaling [@kallioinen_2024] or autocorrelation information are available in the ESM.
+
+The results of Model 1 indicate that, for the pooled dataset and irrespective of country of origin, workplace spirituality was positively associated with resilient workplace behaviors. The posterior median for the effect of spirituality was b = `r m1_b` (89% CrI \[`r m1_b_lo`, `r m1_b_hi`\]), with the entire posterior mass above zero and virtually all of it exceeding 0.30, suggesting a substantively meaningful positive association with high certainty. The model accounted for a moderate proportion of variance in resilience (R² = `r m1_r2`, 89% CrI \[`r m1_r2_lo`, `r m1_r2_hi`\]).
+
+While both second and third model take into consideration the various sources of data, the third model is of more substantive interest, i.e., we want to know how much the effect of spirituality on workplace resilient behaviors changes if we switch between the country specific samples. This model (Model 3) does not improve overall fit or explanatory power (R^2^ = `r m3_r2`, 89% CrI \[`r m3_r2_lo`, `r m3_r2_hi`\], adj. R^2^ = `r m3_loo_r2`). In order to test H2, that posits no slope differences for the spirituality effect between the three samples, we conducted a Bayesian equivalence test with a ROPE established at ±0.10 to quantify the non-difference [see the HDI + ROPE rule\; @kruschke_2018]. For the interaction between country and spirituality, `r rope_de`% (Germany; 89% HDI \[`r hdi_de_lo`, `r hdi_de_hi`\]) and `r rope_us`% (US; 89% HDI \[`r hdi_us_lo`, `r hdi_us_hi`\]) of the posterior mass fell within the ROPE. Although the interaction terms did not meet strict criterion for equivalence acceptance, as the HDI crosses the ROPE boundary, the substantial mass of the posterior density near zero indicates that the slope differences across national samples were practically negligible. These results converge with the information presented in Figure 1, which plots the posterior distributions of the marginal effects and shows near-identical effect magnitudes across the three samples. Work related spirituality shows the same effect size on resilient behavior in the workplace size irrespective of the sample that we measured it in.
+
+```{r}
+#| label: table3-numbers
+#| cache: true
+#| cache.extra: !expr file.mtime(c("Models/model1.rds", "Models/model2.rds", "Models/model3.rds", "Models/diagnostics.rds"))
+# Numbers for Table 3, from the re-run models (R/02_models.R).
+# Cached like results-numbers: R-squared for Model 2 takes about 2 minutes.
+
+diagnostics <- read_rds("Models/diagnostics.rds")
+
+# One column block per model: posterior median, 89% HDI, and the worst R-hat
+# and smallest bulk ESS over the 100 imputed data sets
+model_block <- function(model, diag) {
+  draws <- as_draws_df(model) %>% 
+    as_tibble() %>% 
+    select(starts_with("b_"), sigma)
+  estimates <- tibble(variable = names(draws),
+                      est      = sapply(draws, median),
+                      lo       = sapply(draws, function(x) hdi(x, ci = 0.89)$CI_low),
+                      hi       = sapply(draws, function(x) hdi(x, ci = 0.89)$CI_high))
+  convergence <- diag %>% 
+    group_by(variable) %>% 
+    summarise(rhat = max(rhat),
+              ess  = min(ess_bulk))
+  estimates %>% 
+    left_join(convergence, by = "variable") %>% 
+    mutate(est  = apa_num(est,  digits = 2),
+           cri  = paste(apa_num(lo, digits = 2), "–", apa_num(hi, digits = 2)),
+           rhat = apa_num(rhat, digits = 2),
+           ess  = apa_num(ess,  digits = 0)) %>% 
+    select(variable, est, cri, rhat, ess)
+}
+
+model1 <- read_rds("Models/model1.rds")
+block1 <- model_block(model1, diagnostics$model1)
+rm(model1)
+
+model2 <- read_rds("Models/model2.rds")
+block2 <- model_block(model2, diagnostics$model2)
+r2_2   <- pooled_r2(model2)   # same method as for Models 1 and 3
+rm(model2)
+
+model3 <- read_rds("Models/model3.rds")
+block3 <- model_block(model3, diagnostics$model3)
+rm(model3)
+
+# Rows in the order of the Word table
+rows <- tibble(variable  = c("b_Intercept", "b_spi_s", "b_countryGermany", "b_countryUSA",
+                             "b_countryGermany:spi_s", "b_countryUSA:spi_s", "sigma"),
+               predictor = c("Intercept", "Spirituality", "Germany", "United States",
+                             "DE x Spirituality", "US x Spirituality", "Sigma (σ)"))
+
+table3 <- rows %>% 
+  left_join(rename_with(block1, ~ paste0("m1_", .x), -variable), by = "variable") %>% 
+  left_join(rename_with(block2, ~ paste0("m2_", .x), -variable), by = "variable") %>% 
+  left_join(rename_with(block3, ~ paste0("m3_", .x), -variable), by = "variable") %>% 
+  select(-variable)
+
+# Observations and R-squared (pooled over the imputed data sets)
+n_obs  <- nrow(joint_data)
+bottom <- tibble(predictor = c("Observations", "R² Bayes"),
+                 m1_est    = c(as.character(n_obs), apa_num(median(r2_1), digits = 2)),
+                 m2_est    = c(as.character(n_obs), apa_num(median(r2_2), digits = 2)),
+                 m3_est    = c(as.character(n_obs), apa_num(median(r2_3), digits = 2)))
+
+table3 <- bind_rows(table3, bottom) %>% 
+  mutate(across(everything(), ~ replace_na(.x, "")))
+```
+
+```{r}
+#| label: tbl-models
+#| tbl-cap: "Summary of the posterior distributions and convergence statistics for the regression models."
+#| apa-note: "Est. = Estimate. CrI = Bayesian Credible Interval (89% highest density interval). ESS = Effective Sample Size. $\\widehat{R}$ = Gelman-Rubin Statistic. $\\widehat{R}$ and ESS were computed within each of the 100 imputed data sets; the table shows the largest $\\widehat{R}$ and the smallest (bulk) ESS."
+apa_tbl(table3,
+        col.names    = c("Predictors", rep(c("Est.", "CrI (89%)", "R\u0302", "ESS"), 3)),
+        col_spanners = list("Model 1" = c(2, 5), "Model 2" = c(6, 9), "Model 3" = c(10, 13)),
+        align        = c("l", rep("c", 12)))
+```
+
+```{r}
+#| label: fig-effects
+#| fig-cap: "Marginal Effect of Workplace Spirituality on Workplace Resilient Behaviors"
+#| apa-note: "(a) Posterior distributions of the country-specific slopes of workplace spirituality on resilient behavior (H1): point, posterior median; thick and thin bars, 50% and 89% highest density intervals. (b) Posterior distributions of the differences in slope between Germany and Romania and between the United States and Romania (H2), with the same intervals; grey band, region of practical equivalence (ROPE, ±0.10), with the share of the 89% highest density interval that falls inside it."
+#| fig-width: 6.5
+#| fig-height: 5.6
+#| out-width: "100%"
+#| dev: ragg_png
+#| dpi: 600
+
+# Figure 1
+
+library(brms)
+library(ggdist)
+library(patchwork)
+
+model3 <- read_rds("Models/model3.rds")
+set.seed(2026)
+draws <- as_draws_df(model3) %>% 
+  as_tibble() %>% 
+  slice_sample(n = 40000)
+rm(model3)
+
+# Slope of spirituality in each country (Romania is the reference)
+slopes <- tibble(Romania         = draws$b_spi_s,
+                 Germany         = draws$b_spi_s + draws$`b_countryGermany:spi_s`,
+                 `United States` = draws$b_spi_s + draws$`b_countryUSA:spi_s`) %>% 
+  pivot_longer(everything(), names_to = "country", values_to = "slope") %>% 
+  mutate(country = factor(country, levels = c("United States", "Germany", "Romania")))
+
+# Difference in slope from Romania = the interaction terms
+differences <- tibble(`Germany − Romania`       = draws$`b_countryGermany:spi_s`,
+                      `United States − Romania` = draws$`b_countryUSA:spi_s`) %>% 
+  pivot_longer(everything(), names_to = "contrast", values_to = "difference") %>% 
+  mutate(contrast = factor(contrast, levels = c("United States − Romania", "Germany − Romania")))
+
+rope_labels <- tibble(contrast = factor(c("Germany − Romania", "United States − Romania"),
+                                        levels = levels(differences$contrast)),
+                      share    = c(rope["b_countryGermany:spi_s", "ROPE_Percentage"],
+                                   rope["b_countryUSA:spi_s",     "ROPE_Percentage"])) %>% 
+  mutate(label = paste0(round(100 * share), "% of 89% HDI\nin ROPE"))
+
+blue <- "#0072B2"
+
+theme_nature <- function() {
+  theme_classic(base_size = 9, base_family = "Arial") +
+    theme(axis.line    = element_line(linewidth = 0.35),
+          axis.ticks   = element_line(linewidth = 0.35),
+          axis.text    = element_text(colour = "black", size = 8),
+          axis.title   = element_text(size = 9),
+          axis.line.y  = element_blank(),
+          axis.ticks.y = element_blank(),
+          plot.tag     = element_text(face = "bold", size = 10))
+}
+
+## a: slopes per country (H1) ------------------------------------------------
+
+panel_a <- ggplot(slopes, aes(x = slope, y = country)) +
+  stat_pointinterval(point_interval = "median_hdi", .width = c(0.50, 0.89),
+                     colour = blue, point_size = 2, interval_size_range = c(0.7, 1.8)) +
+  scale_x_continuous("Spirituality → resilient behavior (β)", breaks = seq(0.3, 0.6, 0.1)) +
+  scale_y_discrete(NULL) +
+  coord_cartesian(xlim = c(0.25, 0.62)) +   # zoom only: no draws are dropped
+  theme_nature() +
+  labs(tag = "a")
+
+## b: differences from Romania with the ROPE (H2) -----------------------------
+
+panel_b <- ggplot(differences, aes(x = difference, y = contrast)) +
+  annotate("rect", xmin = -0.10, xmax = 0.10, ymin = -Inf, ymax = Inf, fill = "grey92") +
+  geom_vline(xintercept = 0, linewidth = 0.25, colour = "grey70") +
+  stat_halfeye(point_interval = "median_hdi", .width = c(0.50, 0.89),
+               fill = "grey75", slab_colour = NA, interval_colour = "black",
+               point_colour = "black", point_size = 1.8,
+               interval_size_range = c(0.6, 1.6), height = 0.8) +
+  geom_text(data = rope_labels, aes(x = 0.25, y = contrast, label = label),
+            inherit.aes = FALSE, size = 8 / .pt, family = "Arial",
+            hjust = 1, vjust = -0.6, lineheight = 0.9, colour = "grey20") +
+  annotate("text", x = 0, y = 0.5, label = "ROPE ±0.10", size = 8 / .pt,
+           family = "Arial", colour = "grey40") +
+  scale_x_continuous("Difference in slope from Romania (β)", breaks = seq(-0.2, 0.2, 0.1)) +
+  scale_y_discrete(NULL) +
+  coord_cartesian(xlim = c(-0.25, 0.25), clip = "off") +
+  theme_nature() +
+  labs(tag = "b")
+
+# a above b, full text width, with some space between the panels
+panel_a / plot_spacer() / panel_b + plot_layout(heights = c(1, 0.15, 1))
+```
+
+# Discussion
+
+The present study examined personal workplace spirituality as a meaning-based psychological resource associated with resilient behavior at work, using a cross-cultural and Bayesian analytical framework. Across samples from the United States, Germany, and Romania, workplace spirituality showed a robust positive association with resilient behavior. Moreover, this association did not vary meaningfully across national contexts. Together, these findings provide novel evidence that spirituality may function as a stable personal resource supporting resilience in diverse occupational settings.
+
+## Workplace Spirituality as a Meaning-Based Resource for Resilience
+
+Consistent with Hypothesis 1, the results indicate a high posterior probability that workplace spirituality is positively associated with resilient behavior at work. From the perspective of Conservation of Resources theory [@hobfoll_1989; @hobfoll_2018], this finding suggests that spirituality may represent a meaning-based personal resource that supports adaptive functioning under occupational stress. By offering a coherent framework for interpreting work experiences, spirituality may help individuals preserve valued resources, reframe stressors, and sustain engagement in the face of adversity.
+
+Importantly, the observed association extends prior research that has predominantly linked spirituality to general indicators of well-being, such as job satisfaction, engagement, or reduced burnout. By focusing explicitly on resilient behavior in the workplace, the present study demonstrates that spirituality is not only associated with affective outcomes but also with behavioral manifestations of adaptive coping. This distinction is particularly relevant for occupational health psychology, where resilience is increasingly conceptualized as an active process rather than a static trait [@pangallo_2015; see also @good_2025]. Our findings contribute to the call by @britt_2016 to identify factors that characterize employees who demonstrate resilience under adverse work conditions.
+
+## Cross-Cultural Consistency of the Spirituality–Resilience Association
+
+Consistent with Hypothesis 2, the association between workplace spirituality and resilient behavior did not differ meaningfully across countries. Despite substantial cultural differences in religious traditions, value systems, and labor market structures, the strength of the spirituality-resilience relationship remained remarkably stable across the three national contexts examined. This finding aligns with theoretical accounts suggesting that meaning-making processes may operate as relatively universal psychological mechanisms, even when their content and expression vary culturally.
+
+The absence of meaningful cross-national differences also underscores the conceptualization of spirituality adopted in the present study. By focusing on personal spirituality rather than institutional religiosity, the measure captures an individualized meaning orientation that may transcend specific cultural or religious frameworks. From a COR perspective, this suggests that spirituality may function as a generalizable resource, contributing to resilience across diverse work environments rather than being contingent on specific cultural conditions.
+
+## Methodological Contributions
+
+Beyond its substantive findings, the present study offers several methodological contributions. First, the use of measurement invariance testing via the alignment method strengthens confidence in the cross-cultural comparability of the constructs examined. Establishing at least metric invariance is a critical prerequisite for meaningful cross-national comparisons and remains underutilized in the spirituality-at-work literature.
+
+Second, the application of Bayesian regression modeling responds directly to recent critiques of overreliance on null hypothesis significance testing in psychology. By focusing on posterior distributions and probabilistic estimates, the present analysis provides a more nuanced representation of uncertainty and effect magnitude. This approach is particularly valuable in cross-cultural research, where heterogeneity and sampling variability warrant careful inferential treatment.
+
+## Implications for Occupational Health Psychology
+
+The findings have several implications for occupational health psychology. First, they suggest that spirituality may be conceptualized as a personal psychological resource relevant to resilience, complementing more frequently studied cognitive, emotional, or social resources. Second, the results support the integration of meaning-based constructs into resource-oriented models of occupational stress and adaptation. Importantly, this does not imply that spirituality should be promoted normatively in organizational contexts; rather, it highlights the potential value of recognizing and accommodating diverse sources of meaning that employees bring to their work. Taken together, these concepts offer a promising starting point for interventions aimed at strengthening resilience.
+
+## Limitations and Future Research Directions
+
+Several limitations should be acknowledged. The cross-sectional design precludes causal inference, and longitudinal or experimental research is needed to examine temporal dynamics between spirituality and resilience. Although the samples were diverse, they were not nationally representative, and future studies should seek to replicate these findings in broader occupational populations. Additionally, while the present study focused on personal spirituality, future research could examine how organizational climates interact with individual meaning systems to support or undermine resilience.
+
+Future research may also explore potential mediating mechanisms, such as meaning-making processes, emotion regulation, or cognitive reappraisal, through which spirituality may contribute to resilient behavior. Finally, extending Bayesian approaches to longitudinal and multilevel designs may further advance methodological rigor in occupational health psychology.
+
+In conclusion, the present study provides evidence that personal workplace spirituality is positively associated with resilient behavior at work and that this association is consistent across cultural contexts. By positioning spirituality as a meaning-based psychological resource and employing a cross-cultural Bayesian framework, the study contributes to ongoing efforts to refine theoretical and methodological approaches to resilience in occupational health psychology.
+
+# References
+
+::: {#refs}
+:::

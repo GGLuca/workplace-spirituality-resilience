@@ -1,0 +1,20 @@
+# Model fits: 100-130 MB each, too large for GitHub; made by R/02_models.R
+Models/model1.rds
+Models/model2.rds
+Models/model3.rds
+
+# Rendered output and caches (esm.html is kept on purpose)
+manuscript.pdf
+manuscript.docx
+*_cache/
+*_files/
+*.tex
+/.quarto/
+ESM/esm.pdf
+ESM/esm.docx
+
+# R / RStudio / macOS
+.Rproj.user/
+.Rhistory
+.RData
+.DS_Store

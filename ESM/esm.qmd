@@ -1,0 +1,298 @@
+---
+title: "Electronic Supplementary Material"
+shorttitle: "Spirituality and Resilient Behavior: ESM"
+subtitle: "Personal Workplace Spirituality and Resilient Behavior at Work: A Cross-Cultural Bayesian Study"
+author:
+  - name: Ioana David
+    email: ioana.david@fpse.unibuc.ro
+    affiliations:
+      - id: ub
+        name: University of Bucharest
+        department: Department of Psychology and Cognitive Science
+      - id: psyrel
+        name: University of Bucharest
+        department: Laboratory for Studies in the Psychology of Religion – PSYREL
+  - name: Dragoș Iliescu
+    affiliations:
+      - ref: ub
+  - name: Roman Soucek
+    affiliations:
+      - name: MSH Medical School Hamburg
+        department: Department of Psychology
+  - name: George Gunnesch-Luca
+    corresponding: true
+    email: george.gunnesch-luca@fpse.unibuc.ro
+    affiliations:
+      - ref: ub
+format:
+  apaquarto-html:
+    embed-resources: true
+  apaquarto-pdf:
+    include-in-header:
+      text: |
+        \usepackage{threeparttable}
+        \usepackage{threeparttablex}
+        \usepackage{booktabs}
+        \usepackage{multirow}
+bibliography: ../references.bib
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: setup
+# Reads the results of R/01-03 (Data/, Models/); slow chunks are cached.
+library(tidyverse)
+library(brms)
+library(posterior)
+library(bayestestR)
+library(papaja)
+library(mice)
+library(priorsense)
+library(bayesplot)
+source("../R/apa_tbl.R")
+```
+
+This supplement follows the Bayesian Analysis Reporting Guidelines [BARG\; @kruschke_2021].
+
+# Software and Reproducibility
+
+<!-- BARG step 6. Versions read from the model objects ($version), seeds (mice 2026, brms 2026), the order of the scripts (R/01_data.R → R/02_models.R → R/03_invariance.R → manuscript.qmd / esm.qmd), what each produces, and the data/code link (Zenodo, to be decided). -->
+
+```{r}
+#| label: software-numbers
+# Run settings, read from the saved models
+imp    <- read_rds("../Models/imputations.rds")
+model3 <- read_rds("../Models/model3.rds")
+
+stan_args  <- model3$fit@stan_args[[1]]
+n_chains   <- model3$fit@sim$chains
+chains_imp <- n_chains / imp$m
+n_iter     <- stan_args$iter
+n_warmup   <- stan_args$warmup
+n_draws    <- ndraws(model3)
+brms_seed  <- stan_args$seed
+
+r_version  <- paste(R.version$major, R.version$minor, sep = ".")
+v_brms     <- as.character(model3$version$brms)
+v_cmdstanr <- as.character(model3$version$cmdstanr)
+v_cmdstan  <- as.character(model3$version$cmdstan)
+
+# 1600000 -> "1,600,000"
+big <- function(x) apa_num(x, digits = 0, big.mark = ",")
+
+# APA: numbers below 10 as words
+word <- function(x) {
+  words <- c("one", "two", "three", "four", "five", "six", "seven", "eight", "nine")
+  if (x < 10) words[x] else big(x)
+}
+```
+
+All analyses were run in R (version `r r_version`). The Bayesian regression models were fitted with *brms* (version `r v_brms`), using *cmdstanr* (version `r v_cmdstanr`) as the interface to CmdStan (version `r v_cmdstan`). All R packages and their versions are listed under Session Information at the end of this supplement.
+
+Missing values were imputed with *mice*, using predictive mean matching to create `r imp$m` imputed data sets (seed `r imp$seed`). Each of the three regression models was then fitted to every imputed data set, with `r word(chains_imp)` chains of `r big(n_iter)` iterations each. The first `r big(n_warmup)` iterations of each chain were warm-up (seed `r brms_seed`). Each model therefore rests on `r big(n_chains)` chains and `r big(n_draws)` posterior draws, pooled over the imputed data sets for inference.
+
+The analysis runs in three scripts, followed by the two documents that report the results (@tbl-scripts). Every number, table and figure in the article and in this supplement is computed from the results of these scripts; none is typed by hand. Fitting all models takes about 4 minutes on a standard desktop computer.
+
+The data and code are available at \[link to be added\].
+
+```{r}
+#| label: tbl-scripts
+#| tbl-cap: "Order of the analysis scripts and what each produces."
+scripts <- tribble(
+  ~Step, ~File,                ~`What it does`,                                                      ~Output,
+  "1",   "R/01_data.R",        "Reads, cleans and merges the three samples; computes scale scores (needs the raw files, not shared)", "Data/joint_data.csv, sample_description.rds",
+  "2",   "R/02_models.R",      "Multiple imputation and the three regression models",               "Models/imputations.rds, model1-3.rds, diagnostics.rds",
+  "3",   "R/03_invariance.R",  "Confirmatory factor analyses and measurement invariance",           "Models/invariance.rds",
+  "4",   "manuscript.qmd",     "Article text, tables and figures",                                  "manuscript.pdf, manuscript.docx",
+  "5",   "ESM/esm.qmd",        "This supplement",                                                   "esm.html, esm.pdf"
+)
+
+apa_tbl(scripts, align = c("c", "l", "l", "l"))
+```
+
+# Prior Distributions and Prior Predictive Checks
+
+The priors were chosen to be weakly informative: such a prior "should contain enough information to regularize: the idea is that the prior rules out unreasonable parameter values but is not so strong as to rule out values that might make sense" [@stan_prior_2025, General Principles section]. @fig-prior shows the regression lines implied by the priors alone, before seeing the data.
+
+```{r}
+#| label: fig-prior
+#| fig-cap: "Prior predictive check of Model 3: regression lines implied by the priors, per country."
+#| apa-note: "Gray points: observed data (first imputed data set). Lines: 100 draws from the prior distributions."
+#| fig-width: 6.5
+#| fig-height: 2.8
+#| cache: true
+data_1 <- complete(imp, 1)
+
+# Model 3 with the same priors, sampled from the priors only
+prior_fit <- brm(res_s ~ country * spi_s,
+                 data         = data_1,
+                 family       = gaussian,
+                 prior        = c(set_prior("normal(0,3)",   class = "b"),
+                                  set_prior("normal(0,3)",   class = "Intercept"),
+                                  set_prior("cauchy(0,2.5)", class = "sigma")),
+                 sample_prior = "only",
+                 chains       = 4,
+                 iter         = 2000,
+                 seed         = 2026,
+                 backend      = "cmdstanr",
+                 refresh      = 0,
+                 silent       = 2,
+                 file         = "../Models/model3_prior")
+
+set.seed(2026)
+prior_draws <- as_draws_df(prior_fit) %>%
+  as_tibble() %>%
+  slice_sample(n = 100)
+
+# Intercept and slope per country
+prior_lines <- bind_rows(
+  prior_draws %>%
+    mutate(country   = "Romania",
+           intercept = b_Intercept,
+           slope     = b_spi_s),
+  prior_draws %>%
+    mutate(country   = "Germany",
+           intercept = b_Intercept + b_countryGermany,
+           slope     = b_spi_s + `b_countryGermany:spi_s`),
+  prior_draws %>%
+    mutate(country   = "USA",
+           intercept = b_Intercept + b_countryUSA,
+           slope     = b_spi_s + `b_countryUSA:spi_s`)
+) %>%
+  mutate(country = factor(country, levels = levels(data_1$country)))
+
+ggplot(data_1, aes(x = spi_s, y = res_s)) +
+  geom_point(colour = "grey75", size = 0.4) +
+  geom_abline(data = prior_lines,
+              aes(intercept = intercept, slope = slope),
+              colour = "grey20", alpha = 0.3, linewidth = 0.3) +
+  facet_wrap(~ country) +
+  coord_cartesian(xlim = c(-3, 3), ylim = c(-10, 10)) +
+  labs(x = "Workplace spirituality (standardized)",
+       y = "Resilient behavior (standardized)") +
+  theme_apa(base_size = 10)
+```
+
+# Convergence Diagnostics
+
+```{r}
+#| label: convergence-numbers
+# R-hat and ESS per imputed data set (R/02_models.R), regression parameters and sigma
+convergence <- read_rds("../Models/diagnostics.rds") %>%
+  bind_rows() %>%
+  filter(str_starts(variable, "b_") | variable == "sigma")
+
+max_rhat <- apa_num(max(convergence$rhat), digits = 3)
+min_ess  <- big(min(convergence$ess_bulk, convergence$ess_tail))
+```
+
+$\widehat{R}$ and effective sample sizes (ESS) were computed within each of the `r imp$m` imputed data sets. Across all three models, $\widehat{R}$ was at most `r max_rhat`, and bulk and tail ESS were at least `r min_ess` (see also Table 3 in the article). @fig-acf shows the autocorrelation of the four chains of Model 3 on the first imputed data set.
+
+```{r}
+#| label: fig-acf
+#| fig-cap: "Autocorrelation of the posterior draws of Model 3, per chain (first imputed data set)."
+#| apa-note: "Rows: chains 1 to 4. Columns: the spirituality slope and its interactions with country."
+#| fig-width: 6.5
+#| fig-height: 5
+#| cache: true
+acf_draws <- subset_draws(as_draws_array(model3),
+                          chain    = 1:4,
+                          variable = c("b_spi_s", "b_countryGermany:spi_s", "b_countryUSA:spi_s"))
+acf_draws <- rename_variables(acf_draws,
+                              Spirituality             = b_spi_s,
+                              `Spirituality × Germany` = `b_countryGermany:spi_s`,
+                              `Spirituality × USA`     = `b_countryUSA:spi_s`)
+
+color_scheme_set("gray")
+mcmc_acf(acf_draws, lags = 20) +
+  theme_apa(base_size = 10)
+```
+
+# Posterior Predictive Checks
+
+Observed resilient behavior was compared with data simulated from Model 3, per country, on the first imputed data set (@fig-ppc).
+
+```{r}
+#| label: fig-ppc
+#| fig-cap: "Posterior predictive check of Model 3, per country (first imputed data set)."
+#| apa-note: "Dark line: observed distribution of resilient behavior. Light lines: 100 data sets simulated from the posterior."
+#| fig-width: 6.5
+#| fig-height: 2.6
+#| dev: png
+#| dpi: 300
+#| cache: true
+set.seed(2026)
+# Draws of imputed data set 1 are the first 1/100 of all draws
+ppc_draws <- sample(1:(ndraws(model3) / imp$m), 100)
+
+pp_check(model3,
+         type     = "dens_overlay_grouped",
+         group    = "country",
+         newdata  = complete(imp, 1),
+         draw_ids = ppc_draws) +
+  labs(x = "Resilient behavior (standardized)") +
+  theme_apa(base_size = 10) +
+  theme(axis.text.y     = element_blank(),
+        axis.ticks.y    = element_blank(),
+        axis.line.y     = element_blank(),
+        legend.position = "none")
+```
+
+# Prior Sensitivity Analysis
+
+Prior and likelihood sensitivity was assessed by power-scaling [@kallioinen_2024], on the first imputed data set (@fig-powerscale).
+
+```{r}
+#| label: fig-powerscale
+#| fig-cap: "Power-scaling sensitivity of the spirituality slope and its interactions with country (Model 3, first imputed data set)."
+#| apa-note: "Posterior densities when the prior (top) or the likelihood (bottom) is raised to the power α = 0.8, 1 (unchanged) or 1.25. Points and bars show medians with 50%, 80% and 95% intervals."
+#| fig-width: 6.5
+#| fig-height: 4.5
+#| cache: true
+# The four chains of imputed data set 1 and their log-likelihood on that data set
+draws_1 <- subset_draws(as_draws_array(model3), chain = 1:4)
+draws_1 <- rename_variables(draws_1,
+                            Spirituality               = b_spi_s,
+                            `Spirituality × Germany` = `b_countryGermany:spi_s`,
+                            `Spirituality × USA`     = `b_countryUSA:spi_s`)
+
+log_lik_1 <- log_lik(model3, newdata = complete(imp, 1), draw_ids = 1:ndraws(draws_1))
+dim(log_lik_1) <- c(niterations(draws_1), nchains(draws_1), ncol(log_lik_1))
+log_lik_1 <- as_draws_array(log_lik_1)
+variables(log_lik_1) <- paste0("log_lik[", seq_len(nvariables(log_lik_1)), "]")
+
+ps_1 <- create_priorsense_data(draws_1,
+                               log_prior = subset_draws(draws_1, variable = "lprior"),
+                               log_lik   = log_lik_1)
+
+powerscale_plot_dens(ps_1,
+                     variable  = c("Spirituality", "Spirituality × Germany", "Spirituality × USA"),
+                     help_text = FALSE) +
+  scale_x_continuous(breaks = scales::breaks_extended(n = 3)) +
+  theme_apa(base_size = 10) +
+  theme(strip.text      = element_text(size = 10),
+        axis.text.y     = element_blank(),
+        axis.ticks.y    = element_blank(),
+        axis.line.y     = element_blank(),
+        legend.position = "bottom")
+```
+
+# Session Information
+
+```{r}
+#| label: session-info
+# Packages used only in R/01-03 and the manuscript, so that they are listed too
+for (pkg in c("haven", "psych", "mice", "lavaan", "sirt", "ggdist", "patchwork", "flextable")) {
+  loadNamespace(pkg)
+}
+
+sessionInfo()
+```
+
+# References
+
+::: {#refs}
+:::
