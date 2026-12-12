@@ -378,51 +378,30 @@ Missingness accounted for less than 1% of all data. At this level, missing value
 
 ```{r}
 #| label: results-numbers
-#| cache: true
-#| cache.extra: !expr file.mtime(c("Models/model1.rds", "Models/model3.rds", "Models/imputations.rds"))
-# Numbers in "The Statistical Model", from the re-run models (R/02_models.R).
-# Cached: R-squared per imputed data set takes time, so this chunk
-# only runs again when a model file changes.
-library(brms)
-library(mice)
+# Numbers in "The Statistical Model". Everything slow (R-squared, HDIs, ROPE)
+# is computed once by R/04_summaries.R from the models of R/02_models.R.
 library(bayestestR)
 
-model1 <- read_rds("Models/model1.rds")
-model3 <- read_rds("Models/model3.rds")
-imp    <- read_rds("Models/imputations.rds")
+summaries <- read_rds("Models/summaries.rds")
 
 ## Model 1: effect of spirituality -----------------------------------------
 
 # Posterior median and 89% interval
-m1_fixef <- fixef(model1, robust = TRUE, probs = c(0.055, 0.945))
+m1_fixef <- summaries$fixef_model1
 m1_b     <- apa_num(m1_fixef["spi_s", "Estimate"], digits = 2)
 m1_b_lo  <- apa_num(m1_fixef["spi_s", "Q5.5"],     digits = 2)
 m1_b_hi  <- apa_num(m1_fixef["spi_s", "Q94.5"],    digits = 2)
 
 # The text says the whole posterior is above zero and virtually all of it
 # above 0.30: stop if that is no longer true
-b_spi <- as_draws_df(model1, variable = "b_spi_s")$b_spi_s
-stopifnot(mean(b_spi > 0) == 1, mean(b_spi > 0.30) > 0.999)
+stopifnot(summaries$share_spi["above_0"] == 1, summaries$share_spi["above_0.30"] > 0.999)
 
 ## R-squared ------------------------------------------------------------------
 
-# bayes_R2() on a multiple-imputation model would use only the first imputed
-# data set. So R-squared is computed within each imputed data set, with that
-# set's own draws (chains 4i-3 to 4i = draws 16000(i-1)+1 to 16000i; 40 random
-# draws each), and the 100 x 40 values are pooled.
-pooled_r2 <- function(model) {
-  set.seed(2026)
-  out <- c()
-  for (i in 1:100) {
-    ids <- sample(((i - 1) * 16000 + 1):(i * 16000), 40)
-    r   <- bayes_R2(model, newdata = complete(imp, i), draw_ids = ids, summary = FALSE)
-    out <- c(out, r)
-  }
-  out
-}
-
-r2_1 <- pooled_r2(model1)
-r2_3 <- pooled_r2(model3)
+# Pooled over the 100 imputed data sets (see R/04_summaries.R)
+r2_1 <- summaries$r2$model1
+r2_2 <- summaries$r2$model2
+r2_3 <- summaries$r2$model3
 
 m1_r2    <- apa_num(median(r2_1), digits = 2)
 m1_r2_lo <- apa_num(quantile(r2_1, 0.055), digits = 2)
@@ -431,21 +410,14 @@ m3_r2    <- apa_num(median(r2_3), digits = 2)
 m3_r2_lo <- apa_num(quantile(r2_3, 0.055), digits = 2)
 m3_r2_hi <- apa_num(quantile(r2_3, 0.945), digits = 2)
 
-# LOO-adjusted R-squared for Model 3, on the first imputed data set with its
-# own 16000 draws (less than 1% of the data are imputed)
-m3_loo <- loo_R2(model3, newdata = complete(imp, 1), draw_ids = 1:16000)
-m3_loo_r2 <- apa_num(m3_loo[1, "Estimate"], digits = 2)
+# LOO-adjusted R-squared for Model 3 (first imputed data set)
+m3_loo_r2 <- apa_num(summaries$loo_r2_model3[1, "Estimate"], digits = 2)
 
 ## Equivalence test (H2) -------------------------------------------------------
 
 # HDI + ROPE rule (Kruschke, 2018): share of the 89% HDI of each interaction
-# that lies inside the ROPE of +-0.10. ci_method = "HDI" must be set: for
-# brms models bayestestR uses equal-tailed intervals (ETI) by default.
-rope <- equivalence_test(model3, range = c(-0.10, 0.10), ci = 0.89,
-                         ci_method = "HDI", parameters = ":spi_s") %>% 
-  as.data.frame() %>% 
-  remove_rownames() %>%   # bayestestR returns row names "1", "2"
-  column_to_rownames("Parameter")
+# that lies inside the ROPE of +-0.10
+rope <- summaries$rope
 
 rope_de   <- apa_num(100 * rope["b_countryGermany:spi_s", "ROPE_Percentage"], digits = 2)
 rope_us   <- apa_num(100 * rope["b_countryUSA:spi_s",     "ROPE_Percentage"], digits = 2)
@@ -453,9 +425,6 @@ hdi_de_lo <- apa_num(rope["b_countryGermany:spi_s", "CI_low"],  digits = 2)
 hdi_de_hi <- apa_num(rope["b_countryGermany:spi_s", "CI_high"], digits = 2)
 hdi_us_lo <- apa_num(rope["b_countryUSA:spi_s",     "CI_low"],  digits = 2)
 hdi_us_hi <- apa_num(rope["b_countryUSA:spi_s",     "CI_high"], digits = 2)
-
-# Keep the cache small: the models are not needed after this chunk
-rm(model1, model3, b_spi)
 ```
 
 The procedure used for estimating the effect size of spirituality ($\beta_{i}$) on resilient behaviors in the workplace ($y_{i}$) consists of a series Bayesian linear regressions that also account for the source of the sample, in order to analyze potential slope differences. We fitted several competing models (see Table 3). The likelihood function for all models assumes a Gaussian generative process for the outcome variable, and spirituality and resilience scores were standardized within each national sample separately prior to model fitting.
@@ -477,23 +446,14 @@ While both second and third model take into consideration the various sources of
 
 ```{r}
 #| label: table3-numbers
-#| cache: true
-#| cache.extra: !expr file.mtime(c("Models/model1.rds", "Models/model2.rds", "Models/model3.rds", "Models/diagnostics.rds"))
-# Numbers for Table 3, from the re-run models (R/02_models.R).
-# Cached like results-numbers: R-squared for Model 2 takes about 2 minutes.
+# Numbers for Table 3: estimates and HDIs from R/04_summaries.R, convergence
+# from R/02_models.R
 
 diagnostics <- read_rds("Models/diagnostics.rds")
 
 # One column block per model: posterior median, 89% HDI, and the worst R-hat
 # and smallest bulk ESS over the 100 imputed data sets
-model_block <- function(model, diag) {
-  draws <- as_draws_df(model) %>% 
-    as_tibble() %>% 
-    select(starts_with("b_"), sigma)
-  estimates <- tibble(variable = names(draws),
-                      est      = sapply(draws, median),
-                      lo       = sapply(draws, function(x) hdi(x, ci = 0.89)$CI_low),
-                      hi       = sapply(draws, function(x) hdi(x, ci = 0.89)$CI_high))
+model_block <- function(estimates, diag) {
   convergence <- diag %>% 
     group_by(variable) %>% 
     summarise(rhat = max(rhat),
@@ -507,18 +467,9 @@ model_block <- function(model, diag) {
     select(variable, est, cri, rhat, ess)
 }
 
-model1 <- read_rds("Models/model1.rds")
-block1 <- model_block(model1, diagnostics$model1)
-rm(model1)
-
-model2 <- read_rds("Models/model2.rds")
-block2 <- model_block(model2, diagnostics$model2)
-r2_2   <- pooled_r2(model2)   # same method as for Models 1 and 3
-rm(model2)
-
-model3 <- read_rds("Models/model3.rds")
-block3 <- model_block(model3, diagnostics$model3)
-rm(model3)
+block1 <- model_block(summaries$estimates$model1, diagnostics$model1)
+block2 <- model_block(summaries$estimates$model2, diagnostics$model2)
+block3 <- model_block(summaries$estimates$model3, diagnostics$model3)
 
 # Rows in the order of the Word table
 rows <- tibble(variable  = c("b_Intercept", "b_spi_s", "b_countryGermany", "b_countryUSA",
@@ -565,16 +516,11 @@ apa_tbl(table3,
 
 # Figure 1
 
-library(brms)
 library(ggdist)
 library(patchwork)
 
-model3 <- read_rds("Models/model3.rds")
-set.seed(2026)
-draws <- as_draws_df(model3) %>% 
-  as_tibble() %>% 
-  slice_sample(n = 40000)
-rm(model3)
+# 40000 random draws of Model 3, saved by R/04_summaries.R
+draws <- summaries$figure_draws
 
 # Slope of spirituality in each country (Romania is the reference)
 slopes <- tibble(Romania         = draws$b_spi_s,
