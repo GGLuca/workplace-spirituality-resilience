@@ -19,3 +19,6 @@ ESM/esm.docx
 .Rhistory
 .RData
 .DS_Store
+
+# Claude working notes (local only)
+.claude/
