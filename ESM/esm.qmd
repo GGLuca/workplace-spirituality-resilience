@@ -56,6 +56,9 @@ library(mice)
 library(priorsense)
 library(bayesplot)
 source("../R/apa_tbl.R")
+# PDF: figures as vector graphics (sharp at any zoom; macOS device). HTML keeps PNG.
+if (knitr::is_latex_output() && capabilities("aqua")) knitr::opts_chunk$set(dev = "quartz_pdf")
+color_scheme_set("gray")   # bayesplot figures in gray (set here so cached chunks keep it)
 ```
 
 This supplement follows the Bayesian Analysis Reporting Guidelines [BARG\; @kruschke_2021].
@@ -210,7 +213,6 @@ acf_draws <- rename_variables(acf_draws,
                               `Spirituality × Germany` = `b_countryGermany:spi_s`,
                               `Spirituality × USA`     = `b_countryUSA:spi_s`)
 
-color_scheme_set("gray")
 mcmc_acf(acf_draws, lags = 20) +
   theme_apa(base_size = 10)
 ```
@@ -225,7 +227,7 @@ Observed resilient behavior was compared with data simulated from Model 3, per c
 #| apa-note: "Dark line: observed distribution of resilient behavior. Light lines: 100 data sets simulated from the posterior."
 #| fig-width: 6.5
 #| fig-height: 2.6
-#| dev: png
+#| dev: !expr if (knitr::is_latex_output() && capabilities("aqua")) "quartz_pdf" else "png"
 #| dpi: 300
 #| cache: true
 set.seed(2026)

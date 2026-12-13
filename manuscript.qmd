@@ -512,7 +512,7 @@ apa_tbl(table3,
 #| fig-width: 6.5
 #| fig-height: 5.6
 #| out-width: "100%"
-#| dev: ragg_png
+#| dev: !expr if (knitr::is_latex_output() && capabilities("aqua")) "quartz_pdf" else "ragg_png"
 #| dpi: 600
 
 # Figure 1

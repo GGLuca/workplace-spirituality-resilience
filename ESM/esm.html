@@ -2520,7 +2520,7 @@ padding: 0;
 <p>The priors were chosen to be weakly informative: such a prior “should contain enough information to regularize: the idea is that the prior rules out unreasonable parameter values but is not so strong as to rule out values that might make sense” <span class="citation" data-cites="stan_prior_2025">(<a href="#ref-stan_prior_2025" role="doc-biblioref">Stan Development Team, 2025</a>, General Principles section)</span>. <a href="#fig-prior" class="quarto-xref" aria-expanded="false">Figure 1</a> shows the regression lines implied by the priors alone, before seeing the data.</p>
 <div class="cell FigureWithNote" data-custom-style="FigureWithNote">
 <div class="cell-output-display">
-<div id="fig-prior" class="quarto-float quarto-figure quarto-figure-center" data-apa-note-written="ec4bb40d" data-apa-note="Gray points: observed data (first imputed data set). Lines: 100 draws from the prior distributions." prefix data-fignum="1">
+<div id="fig-prior" class="quarto-float quarto-figure quarto-figure-center" data-apa-note-written="ec4bb40d" prefix data-apa-note="Gray points: observed data (first imputed data set). Lines: 100 draws from the prior distributions." data-fignum="1">
 <figure class="quarto-float quarto-float-fig figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-fig" id="fig-prior-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="FigureTitle" data-custom-style="FigureTitle">
@@ -2548,7 +2548,7 @@ padding: 0;
 <p><span class="math inline">\widehat{R}</span> and effective sample sizes (ESS) were computed within each of the 100 imputed data sets. Across all three models, <span class="math inline">\widehat{R}</span> was at most 1.002, and bulk and tail ESS were at least 8,528 (see also Table 3 in the article). <a href="#fig-acf" class="quarto-xref" aria-expanded="false">Figure 2</a> shows the autocorrelation of the four chains of Model 3 on the first imputed data set.</p>
 <div class="cell FigureWithNote" data-custom-style="FigureWithNote">
 <div class="cell-output-display">
-<div id="fig-acf" class="quarto-float quarto-figure quarto-figure-center" data-apa-note-written="ec4bb40d" data-apa-note="Rows: chains 1 to 4. Columns: the spirituality slope and its interactions with country." prefix data-fignum="2">
+<div id="fig-acf" class="quarto-float quarto-figure quarto-figure-center" data-apa-note-written="ec4bb40d" prefix data-apa-note="Rows: chains 1 to 4. Columns: the spirituality slope and its interactions with country." data-fignum="2">
 <figure class="quarto-float quarto-float-fig figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-fig" id="fig-acf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="FigureTitle" data-custom-style="FigureTitle">
@@ -2576,7 +2576,7 @@ padding: 0;
 <p>Observed resilient behavior was compared with data simulated from Model 3, per country, on the first imputed data set (<a href="#fig-ppc" class="quarto-xref" aria-expanded="false">Figure 3</a>).</p>
 <div class="cell FigureWithNote" data-custom-style="FigureWithNote">
 <div class="cell-output-display">
-<div id="fig-ppc" class="quarto-float quarto-figure quarto-figure-center" data-apa-note-written="ec4bb40d" data-apa-note="Dark line: observed distribution of resilient behavior. Light lines: 100 data sets simulated from the posterior." prefix data-fignum="3">
+<div id="fig-ppc" class="quarto-float quarto-figure quarto-figure-center" data-apa-note-written="ec4bb40d" prefix data-apa-note="Dark line: observed distribution of resilient behavior. Light lines: 100 data sets simulated from the posterior." data-fignum="3">
 <figure class="quarto-float quarto-float-fig figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-fig" id="fig-ppc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="FigureTitle" data-custom-style="FigureTitle">
@@ -2604,7 +2604,7 @@ padding: 0;
 <p>Prior and likelihood sensitivity was assessed by power-scaling <span class="citation" data-cites="kallioinen_2024">(<a href="#ref-kallioinen_2024" role="doc-biblioref">Kallioinen et al., 2024</a>)</span>, on the first imputed data set (<a href="#fig-powerscale" class="quarto-xref" aria-expanded="false">Figure 4</a>).</p>
 <div class="cell FigureWithNote" data-custom-style="FigureWithNote">
 <div class="cell-output-display">
-<div id="fig-powerscale" class="quarto-float quarto-figure quarto-figure-center" data-apa-note-written="ec4bb40d" data-apa-note="Posterior densities when the prior (top) or the likelihood (bottom) is raised to the power α = 0.8, 1 (unchanged) or 1.25. Points and bars show medians with 50%, 80% and 95% intervals." prefix data-fignum="4">
+<div id="fig-powerscale" class="quarto-float quarto-figure quarto-figure-center" data-apa-note-written="ec4bb40d" prefix data-apa-note="Posterior densities when the prior (top) or the likelihood (bottom) is raised to the power α = 0.8, 1 (unchanged) or 1.25. Points and bars show medians with 50%, 80% and 95% intervals." data-fignum="4">
 <figure class="quarto-float quarto-float-fig figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-fig" id="fig-powerscale-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="FigureTitle" data-custom-style="FigureTitle">
@@ -2659,37 +2659,38 @@ loaded via a namespace (and not attached):
   [1] mnormt_2.1.2            pbapply_1.7-5           CDM_8.3-14             
   [4] gridExtra_2.3.1         inline_0.3.21           rlang_1.3.0            
   [7] magrittr_2.0.5          otel_0.3.0              matrixStats_1.5.0      
- [10] compiler_4.6.2          loo_2.10.1              systemfonts_1.3.4      
- [13] vctrs_0.7.3             quadprog_1.5-8          pkgconfig_2.0.3        
- [16] fastmap_1.2.0           backports_1.5.1         pbivnorm_0.6.0         
- [19] effectsize_1.0.3        cmdstanr_0.9.0          rmarkdown_2.32         
- [22] tzdb_0.5.0              ragg_1.5.2              xfun_0.63              
- [25] jsonlite_2.0.0          sirt_4.2-133            uuid_1.2-2             
- [28] psych_2.6.9             lavaan_0.7-3            broom_1.0.13           
- [31] parallel_4.6.2          R6_2.6.1                stringi_1.8.9          
- [34] RColorBrewer_1.1-3      StanHeaders_2.39.1.1    rpart_4.1.27           
- [37] estimability_2.0.0      rstan_2.32.7            knitr_1.52             
- [40] parameters_0.31.0       polycor_0.8-2           Matrix_1.7-6           
- [43] nnet_7.3-21             timechange_0.4.0        tidyselect_1.2.1       
- [46] abind_1.4-8             yaml_2.3.12             codetools_0.2-20       
- [49] processx_3.10.0         admisc_0.42             pkgbuild_1.4.8         
- [52] lattice_0.23-1          withr_3.0.3             bridgesampling_1.2-1   
- [55] S7_1.0.0                flextable_0.10.5        askpass_1.2.1          
- [58] coda_0.19-4.1           evaluate_1.0.5          RcppParallel_6.2.1     
- [61] ggdist_3.3.3            zip_3.0.2               xml2_1.6.0             
- [64] pillar_1.11.1           tensorA_0.36.2.1        checkmate_2.3.4        
- [67] stats4_4.6.2            insight_1.7.0           distributional_0.9.0   
- [70] generics_0.1.4          hms_1.1.4               rstantools_2.7.1       
- [73] scales_1.4.0            xtable_1.8-8            glue_1.8.1             
- [76] gdtools_0.6.0           emmeans_2.0.5           tools_4.6.2            
- [79] data.table_1.18.6.1     mvtnorm_1.5-0           grid_4.6.2             
- [82] QuickJSR_1.11.0         datawizard_1.5.0        TAM_4.3-25             
- [85] nlme_3.1-172            patchwork_1.3.2         cli_3.6.6              
- [88] textshaping_1.1.0       officer_0.7.9           fontBitstreamVera_0.1.1
- [91] svglite_2.2.2           Brobdingnag_1.3-1       gtable_0.3.6           
- [94] digest_0.6.39           fontquiver_0.2.1        htmlwidgets_1.6.4      
- [97] farver_2.1.2            htmltools_0.5.9         lifecycle_1.0.5        
-[100] fontLiberation_0.1.0    openssl_2.6.0          </code></pre>
+ [10] compiler_4.6.2          loo_2.10.1              reshape2_1.4.5         
+ [13] systemfonts_1.3.4       vctrs_0.7.3             quadprog_1.5-8         
+ [16] pkgconfig_2.0.3         fastmap_1.2.0           backports_1.5.1        
+ [19] labeling_0.4.3          pbivnorm_0.6.0          effectsize_1.0.3       
+ [22] cmdstanr_0.9.0          rmarkdown_2.32          tzdb_0.5.0             
+ [25] ragg_1.5.2              xfun_0.63               jsonlite_2.0.0         
+ [28] sirt_4.2-133            uuid_1.2-2              psych_2.6.9            
+ [31] lavaan_0.7-3            broom_1.0.13            parallel_4.6.2         
+ [34] R6_2.6.1                stringi_1.8.9           RColorBrewer_1.1-3     
+ [37] StanHeaders_2.39.1.1    rpart_4.1.27            estimability_2.0.0     
+ [40] rstan_2.32.7            knitr_1.52              parameters_0.31.0      
+ [43] polycor_0.8-2           Matrix_1.7-6            nnet_7.3-21            
+ [46] timechange_0.4.0        tidyselect_1.2.1        abind_1.4-8            
+ [49] yaml_2.3.12             codetools_0.2-20        processx_3.10.0        
+ [52] admisc_0.42             pkgbuild_1.4.8          plyr_1.8.9             
+ [55] lattice_0.23-1          withr_3.0.3             bridgesampling_1.2-1   
+ [58] S7_1.0.0                flextable_0.10.5        askpass_1.2.1          
+ [61] coda_0.19-4.1           evaluate_1.0.5          RcppParallel_6.2.1     
+ [64] ggdist_3.3.3            zip_3.0.2               xml2_1.6.0             
+ [67] pillar_1.11.1           tensorA_0.36.2.1        checkmate_2.3.4        
+ [70] stats4_4.6.2            insight_1.7.0           distributional_0.9.0   
+ [73] generics_0.1.4          hms_1.1.4               rstantools_2.7.1       
+ [76] scales_1.4.0            xtable_1.8-8            glue_1.8.1             
+ [79] gdtools_0.6.0           emmeans_2.0.5           tools_4.6.2            
+ [82] data.table_1.18.6.1     mvtnorm_1.5-0           grid_4.6.2             
+ [85] QuickJSR_1.11.0         datawizard_1.5.0        TAM_4.3-25             
+ [88] nlme_3.1-172            patchwork_1.3.2         cli_3.6.6              
+ [91] textshaping_1.1.0       officer_0.7.9           fontBitstreamVera_0.1.1
+ [94] svglite_2.2.2           Brobdingnag_1.3-1       ggh4x_0.3.1            
+ [97] gtable_0.3.6            digest_0.6.39           fontquiver_0.2.1       
+[100] htmlwidgets_1.6.4       farver_2.1.2            htmltools_0.5.9        
+[103] lifecycle_1.0.5         fontLiberation_0.1.0    openssl_2.6.0          </code></pre>
 </div>
 </div>
 </section>
