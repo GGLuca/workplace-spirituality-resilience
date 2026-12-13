@@ -6,6 +6,8 @@ Data, analysis code and Electronic Supplementary Material (ESM) for:
 
 Preprint: [link to follow]
 
+Data and code (archived on Zenodo): [https://doi.org/10.5281/zenodo.25147157](https://doi.org/10.5281/zenodo.25147157)
+
 ## What the study does
 
 Employees from Romania (*n* = 510), Germany (*n* = 240) and the United States (*n* = 268) completed the Spirit at Work Scale (SAWS) and the Resilient Behavior at Work Scale (RBW). We tested measurement invariance for both scales (alignment method) and estimated, with Bayesian linear regression, how strongly workplace spirituality is associated with resilient behavior, and whether this link differs between countries.
