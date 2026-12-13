@@ -1,0 +1,39 @@
+{
+  "title": "Data, code and supplementary material for: Personal Workplace Spirituality and Resilient Behavior at Work: A Cross-Cultural Bayesian Study",
+  "upload_type": "software",
+  "description": "<p>Data, analysis code and Electronic Supplementary Material (ESM) for the article <em>Personal workplace spirituality and resilient behavior at work: A cross-cultural Bayesian study</em> (David, Iliescu, Soucek, &amp; Gunnesch-Luca).</p><p>Employees from Romania (n = 510), Germany (n = 240) and the United States (n = 268) completed the Spirit at Work Scale (SAWS) and the Resilient Behavior at Work Scale (RBW). The repository contains the analysis data set with a codebook, the R scripts for multiple imputation, the Bayesian regression models (brms) and the measurement invariance analysis (alignment method), the Quarto source of the manuscript, and the ESM.</p><p>Code: MIT licence. Data, text and figures: CC BY 4.0.</p>",
+  "creators": [
+    {
+      "name": "David, Ioana",
+      "affiliation": "University of Bucharest",
+      "orcid": "0000-0001-8770-0963"
+    },
+    {
+      "name": "Iliescu, Dragoș",
+      "affiliation": "University of Bucharest",
+      "orcid": "0000-0002-5958-3920"
+    },
+    {
+      "name": "Soucek, Roman",
+      "affiliation": "MSH Medical School Hamburg",
+      "orcid": "0000-0002-9877-1414"
+    },
+    {
+      "name": "Gunnesch-Luca, George",
+      "affiliation": "University of Bucharest",
+      "orcid": "0000-0002-7563-8020"
+    }
+  ],
+  "keywords": [
+    "workplace spirituality",
+    "resilience",
+    "cross-cultural",
+    "Bayesian",
+    "measurement invariance",
+    "alignment method",
+    "occupational health psychology"
+  ],
+  "license": "cc-by-4.0",
+  "access_right": "open",
+  "language": "eng"
+}
