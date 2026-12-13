@@ -624,6 +624,8 @@ Future research may also explore potential mediating mechanisms, such as meaning
 
 In conclusion, the present study provides evidence that personal workplace spirituality is positively associated with resilient behavior at work and that this association is consistent across cultural contexts. By positioning spirituality as a meaning-based psychological resource and employing a cross-cultural Bayesian framework, the study contributes to ongoing efforts to refine theoretical and methodological approaches to resilience in occupational health psychology.
 
+{{< pagebreak >}}
+
 # References
 
 ::: {#refs}
