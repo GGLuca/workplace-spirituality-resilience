@@ -26,7 +26,7 @@ author:
       - ref: ub
 author-note:
   disclosures:
-    authorship-agreements: Ioana David and Dragoș Iliescu contributed equally to this work and share first authorship.
+    authorship-agreements: ~
 format:
   apaquarto-html:
     embed-resources: true

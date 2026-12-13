@@ -2481,7 +2481,6 @@ padding: 0;
 </section>
 <section id="author-note" class="level1 unnumbered unlisted AuthorNote">
 <h1 class="unnumbered unlisted AuthorNote">Author Note</h1>
-<p>Ioana David and Dragoș Iliescu contributed equally to this work and share first authorship.</p>
 <p>Correspondence concerning this article should be addressed to George Gunnesch-Luca, Department of Psychology and Cognitive Science, University of Bucharest, Email: <a href="mailto:george.gunnesch-luca@unibuc.ro">george.gunnesch-luca@unibuc.ro</a></p>
 <br>
 </section>
@@ -2491,13 +2490,13 @@ padding: 0;
 </section>
 <section id="software-and-reproducibility" class="level1">
 <h1>Software and Reproducibility</h1>
-<!-- BARG step 6. Versions read from the model objects ($version), seeds (mice 2026, brms 2026), the order of the scripts (R/01_data.R → R/02_models.R → R/03_invariance.R → manuscript.qmd / esm.qmd), what each produces, and the data/code link (GitHub repository). -->
+<!-- BARG step 6. Versions read from the model objects ($version), seeds (mice 2026, brms 2026), the order of the scripts (R/01_data.R → R/02_models.R → R/04_summaries.R → R/03_invariance.R → manuscript.qmd / esm.qmd), what each produces, and the data/code link (GitHub repository). -->
 <p>All analyses were run in R (version 4.6.2). The Bayesian regression models were fitted with <em>brms</em> (version 2.24.0), using <em>cmdstanr</em> (version 0.9.0) as the interface to CmdStan (version 2.40.0). All R packages and their versions are listed under Session Information at the end of this supplement.</p>
 <p>Missing values were imputed with <em>mice</em>, using predictive mean matching to create 100 imputed data sets (seed 2026). Each of the three regression models was then fitted to every imputed data set, with four chains of 6,000 iterations each. The first 2,000 iterations of each chain were warm-up (seed 2026). Each model therefore rests on 400 chains and 1,600,000 posterior draws, pooled over the imputed data sets for inference.</p>
 <p>The analysis runs in four scripts, followed by the two documents that report the results (<a href="#tbl-scripts" class="quarto-xref" aria-expanded="false">Table 1</a>). The repository starts from the prepared data set; the first script needs the raw files and is not shared. Every number, table and figure in the article and in this supplement is computed from the results of these scripts; none is typed by hand. Fitting all models takes about 4 minutes on a standard desktop computer.</p>
 <p>The data and code are available at <a href="https://github.com/ggluca/workplace-spirituality-resilience" class="uri">https://github.com/ggluca/workplace-spirituality-resilience</a>.</p>
 <div class="cell FigureWithoutNote" prefix data-tblnum="1" data-custom-style="FigureWithoutNote">
-<div id="tbl-scripts" class="cell quarto-float quarto-figure quarto-figure-center" prefix data-tblnum="1">
+<div id="tbl-scripts" class="cell quarto-float quarto-figure quarto-figure-center" data-tblnum="1" prefix>
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-scripts-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="FigureTitle" data-custom-style="FigureTitle">
@@ -2521,7 +2520,7 @@ padding: 0;
 <p>The priors were chosen to be weakly informative: such a prior “should contain enough information to regularize: the idea is that the prior rules out unreasonable parameter values but is not so strong as to rule out values that might make sense” <span class="citation" data-cites="stan_prior_2025">(<a href="#ref-stan_prior_2025" role="doc-biblioref">Stan Development Team, 2025</a>, General Principles section)</span>. <a href="#fig-prior" class="quarto-xref" aria-expanded="false">Figure 1</a> shows the regression lines implied by the priors alone, before seeing the data.</p>
 <div class="cell FigureWithNote" data-custom-style="FigureWithNote">
 <div class="cell-output-display">
-<div id="fig-prior" class="quarto-float quarto-figure quarto-figure-center" prefix data-apa-note-written="ec4bb40d" data-apa-note="Gray points: observed data (first imputed data set). Lines: 100 draws from the prior distributions." data-fignum="1">
+<div id="fig-prior" class="quarto-float quarto-figure quarto-figure-center" data-apa-note-written="ec4bb40d" data-apa-note="Gray points: observed data (first imputed data set). Lines: 100 draws from the prior distributions." prefix data-fignum="1">
 <figure class="quarto-float quarto-float-fig figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-fig" id="fig-prior-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="FigureTitle" data-custom-style="FigureTitle">
@@ -2549,7 +2548,7 @@ padding: 0;
 <p><span class="math inline">\widehat{R}</span> and effective sample sizes (ESS) were computed within each of the 100 imputed data sets. Across all three models, <span class="math inline">\widehat{R}</span> was at most 1.002, and bulk and tail ESS were at least 8,528 (see also Table 3 in the article). <a href="#fig-acf" class="quarto-xref" aria-expanded="false">Figure 2</a> shows the autocorrelation of the four chains of Model 3 on the first imputed data set.</p>
 <div class="cell FigureWithNote" data-custom-style="FigureWithNote">
 <div class="cell-output-display">
-<div id="fig-acf" class="quarto-float quarto-figure quarto-figure-center" prefix data-apa-note-written="ec4bb40d" data-apa-note="Rows: chains 1 to 4. Columns: the spirituality slope and its interactions with country." data-fignum="2">
+<div id="fig-acf" class="quarto-float quarto-figure quarto-figure-center" data-apa-note-written="ec4bb40d" data-apa-note="Rows: chains 1 to 4. Columns: the spirituality slope and its interactions with country." prefix data-fignum="2">
 <figure class="quarto-float quarto-float-fig figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-fig" id="fig-acf-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="FigureTitle" data-custom-style="FigureTitle">
@@ -2577,7 +2576,7 @@ padding: 0;
 <p>Observed resilient behavior was compared with data simulated from Model 3, per country, on the first imputed data set (<a href="#fig-ppc" class="quarto-xref" aria-expanded="false">Figure 3</a>).</p>
 <div class="cell FigureWithNote" data-custom-style="FigureWithNote">
 <div class="cell-output-display">
-<div id="fig-ppc" class="quarto-float quarto-figure quarto-figure-center" prefix data-apa-note-written="ec4bb40d" data-apa-note="Dark line: observed distribution of resilient behavior. Light lines: 100 data sets simulated from the posterior." data-fignum="3">
+<div id="fig-ppc" class="quarto-float quarto-figure quarto-figure-center" data-apa-note-written="ec4bb40d" data-apa-note="Dark line: observed distribution of resilient behavior. Light lines: 100 data sets simulated from the posterior." prefix data-fignum="3">
 <figure class="quarto-float quarto-float-fig figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-fig" id="fig-ppc-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="FigureTitle" data-custom-style="FigureTitle">
@@ -2605,7 +2604,7 @@ padding: 0;
 <p>Prior and likelihood sensitivity was assessed by power-scaling <span class="citation" data-cites="kallioinen_2024">(<a href="#ref-kallioinen_2024" role="doc-biblioref">Kallioinen et al., 2024</a>)</span>, on the first imputed data set (<a href="#fig-powerscale" class="quarto-xref" aria-expanded="false">Figure 4</a>).</p>
 <div class="cell FigureWithNote" data-custom-style="FigureWithNote">
 <div class="cell-output-display">
-<div id="fig-powerscale" class="quarto-float quarto-figure quarto-figure-center" prefix data-apa-note-written="ec4bb40d" data-apa-note="Posterior densities when the prior (top) or the likelihood (bottom) is raised to the power α = 0.8, 1 (unchanged) or 1.25. Points and bars show medians with 50%, 80% and 95% intervals." data-fignum="4">
+<div id="fig-powerscale" class="quarto-float quarto-figure quarto-figure-center" data-apa-note-written="ec4bb40d" data-apa-note="Posterior densities when the prior (top) or the likelihood (bottom) is raised to the power α = 0.8, 1 (unchanged) or 1.25. Points and bars show medians with 50%, 80% and 95% intervals." prefix data-fignum="4">
 <figure class="quarto-float quarto-float-fig figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-fig" id="fig-powerscale-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="FigureTitle" data-custom-style="FigureTitle">
